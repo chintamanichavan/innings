@@ -176,6 +176,7 @@ a.card:hover { box-shadow: var(--shadow-up); transform: translateY(-2px); }
 .face { background: var(--tint); color: var(--ink-2); font-weight: 600; box-shadow: none; }
 
 .scorebox { display: grid; grid-template-columns: 4px auto minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
+.scorebox:not(:has(> .band)) { grid-template-columns: auto minmax(0, 1fr) auto; } /* a box drawn without team bands */
 .scorebox .band { align-self: stretch; min-height: 24px; border-radius: 2px; background: var(--team); }
 .scorebox .band.lose { opacity: .4; }
 .scorebox .name { font: 600 16px/1.2 var(--ui); overflow-wrap: anywhere; letter-spacing: -.01em; }

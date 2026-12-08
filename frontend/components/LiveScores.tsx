@@ -2,17 +2,23 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 import { Crest } from "@/components/teams";
 import { api } from "@/lib/api";
 import { type LiveMatch, type LiveScores as Scores, type LiveSide, siteTeamName } from "@/lib/news";
+import { identity } from "@/lib/teams";
 
 const REFRESH_MS = 120_000; // the feed asks readers to wait two minutes between reads
 
 function Side({ side }: { side: LiveSide }) {
   return (
     <>
+      <span
+        className="band"
+        style={{ "--team": identity(siteTeamName(side.team)).color } as CSSProperties}
+        aria-hidden="true"
+      />
       <Crest team={siteTeamName(side.team)} />
       <span className="name">
         {side.team}
