@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from ..stream import board
+from . import v1
 from .routes import (
     feed,
     forecasts,
@@ -33,3 +34,4 @@ app = FastAPI(title="Innings", lifespan=lifespan)
 for module in (stats, teams, feed, games, forecasts, market, lab, news, stream, season, slices, tagging,
                greatest):
     app.include_router(module.router)
+app.mount("/v1", v1.api)   # the public stats API, with its own docs at /v1/docs
