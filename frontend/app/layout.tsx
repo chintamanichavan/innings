@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-import { Intro } from "@/components/frame/Intro";
-
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -33,10 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preload" href="/fonts/geist.woff" as="font" type="font/woff" crossOrigin="" />
         <script dangerouslySetInnerHTML={{ __html: APPLY_THEME }} />
       </head>
-      <body>
-        <Intro />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

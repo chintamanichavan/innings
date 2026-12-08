@@ -1,29 +1,23 @@
 // Ducky, the Ducky Data mascot, drawn as a flat vector: cream body, amber bill and webbed feet,
-// a navy cricket cap, and a bat tucked under one wing. Ducky faces right.
-//
-// Ducky stands still unless something around it asks it to walk: a `walking` class on the
-// svg, or a rule in globals.css (the intro, the wordmark on hover, a duck on a scorecard).
-// Walking is CSS only: the legs swing from the hip and the body bobs and rocks. With less
-// motion asked for, Ducky stands.
+// a navy cricket cap, and a bat tucked under one wing. Ducky faces right and stands still.
 
 interface DuckyProps {
-  walking?: boolean;
   className?: string;
   label?: string; // what a screen reader hears; none means Ducky is decoration
 }
 
-export function Ducky({ walking = false, className = "", label }: DuckyProps) {
+export function Ducky({ className = "", label }: DuckyProps) {
   const named = label ? { role: "img", "aria-label": label } : { "aria-hidden": true };
   return (
-    <svg className={`ducky ${walking ? "walking" : ""} ${className}`} viewBox="0 0 124 112" {...named}>
+    <svg className={`ducky ${className}`} viewBox="0 0 124 112" {...named}>
       <ellipse cx="60" cy="107" rx="27" ry="3" fill="#000" opacity=".28" />
-      <g className="leg far">
+      <g>
         <path d="M66 84 V101" stroke="#d98a0b" strokeWidth="3.6" strokeLinecap="round" />
         <path d="M62 100 Q67 98 72 99 L80 102 Q73 106 64 105 Q60 103 62 100 Z" fill="#d98a0b" />
       </g>
-      <g className="bod">
+      <g>
         <path d="M30 58 C22 55 16 49 12 41 C21 44 29 46 36 47 Z" fill="#e8dcc0" />
-        <g className="leg near">
+        <g>
           <path d="M52 84 V102" stroke="#ffb627" strokeWidth="3.6" strokeLinecap="round" />
           <path d="M48 101 Q53 99 58 100 L66 103 Q59 107 50 106 Q46 104 48 101 Z" fill="#ffb627" />
         </g>

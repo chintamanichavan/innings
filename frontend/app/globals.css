@@ -448,18 +448,9 @@ main > .headlines { background: var(--card); border-radius: var(--radius); box-s
 
 /* ---- the opening moment: a ball bowled in becomes the full stop of "Innings." ---- */
 /* The ball is a real 3D model, rendered by Blender (animation/ball.py) as 24 frames of one turn in a single row. Stepping along the row makes it spin; the moves below make it fly. */
-.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--paper); pointer-events: none; overflow: hidden; animation: intro-lift .5s cubic-bezier(.7, 0, .2, 1) 1.9s both; }
-.intro-name { margin: 0; font: 700 clamp(60px, 12vw, 132px)/1 var(--display); letter-spacing: 0; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
-.intro-name > span { display: inline-block; animation: intro-letter .45s cubic-bezier(.2, .7, .2, 1) both; }
 /* The flight is two plain moves at once: steady along the ground, and a bounce that also brings the ball from close to the eye (large) to its place in the name (small). */
-.intro-name > span { position: relative; }
-@keyframes intro-letter { from { opacity: 0; transform: translateY(.28em); } }
 /* Ducky walks from the start of the name to where its full stop would be: two waddles, ending standing */
-.intro-name > .intro-walk { display: inline-block; width: .95em; height: .95em; margin-left: .04em; vertical-align: -.1em; animation: intro-walk 1.3s linear both; }
-@keyframes intro-walk { from { transform: translateX(-6.4em); } }
 /* 24 frames in a row 24 times the ball's width: the last step lands just past the final frame. */
-@keyframes intro-lift { to { transform: translateY(-100%); visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 
 /* ---- the stream ---- */
 .live-board { align-items: start; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
@@ -658,21 +649,7 @@ button.link:hover, a.link:hover { color: var(--accent); }
 .chart path.bar.up { transform-origin: center bottom; animation-name: rise-bar; }
 @media (prefers-reduced-motion: reduce) { .chart path.bar { animation: none; } }
 /* the duck: out for nought (components/Duck.tsx; frames from animation/duck.py) */
-.duck { position: relative; display: inline-block; width: 44px; height: 44px; margin: -14px 2px -14px 0; vertical-align: middle; }
-.duck.go { animation: duck-off 2.6s ease-in .5s forwards; }
-@keyframes duck-off { 70% { opacity: 1; } to { transform: translateX(240px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .duck.go { animation: none; } }
-/* Ducky (components/Ducky.tsx): the legs swing from the hip, the body bobs and rocks */
+.duck { display: inline-block; width: 30px; height: 28px; margin: -8px 4px -8px 0; vertical-align: middle; }
+/* Ducky (components/Ducky.tsx), standing still */
 .ducky { display: block; width: 100%; height: 100%; overflow: visible; }
-.ducky .leg { transform-box: fill-box; transform-origin: 50% 0; }
-.ducky .bod { transform-box: view-box; transform-origin: 58px 92px; }
-.ducky.walking .leg.near, .wordmark:hover .ducky .leg.near { animation: ducky-leg .5s ease-in-out infinite alternate; }
-.ducky.walking .leg.far, .wordmark:hover .ducky .leg.far { animation: ducky-leg .5s ease-in-out infinite alternate-reverse; }
-.ducky.walking .bod, .wordmark:hover .ducky .bod { animation: ducky-bob .25s ease-in-out infinite alternate; }
-@keyframes ducky-leg { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
-@keyframes ducky-bob { from { transform: translateY(0) rotate(-2.5deg); } to { transform: translateY(-3px) rotate(2.5deg); } }
 .wordmark .ducky { order: -1; width: 40px; height: 36px; margin: -6px 6px -4px -4px; }
-.intro-walk .ducky .leg.near { animation: ducky-leg .325s ease-in-out 4 alternate; }
-.intro-walk .ducky .leg.far { animation: ducky-leg .325s ease-in-out 4 alternate-reverse; }
-.intro-walk .ducky .bod { animation: ducky-bob .1625s ease-in-out 8 alternate; }
-@media (prefers-reduced-motion: reduce) { .ducky .leg, .ducky .bod { animation: none !important; } }
