@@ -12,7 +12,9 @@ import { type PageProps, readPage } from "@/lib/page";
 import { SliceTable } from "@/components/SliceTable";
 import type { SliceAnswer, SliceQuery } from "@/lib/slices";
 import { SPORTS, type Sport, link } from "@/lib/sport";
+import { type Glance, v1 } from "@/lib/v1";
 
+import { AtAGlance } from "./AtAGlance";
 import { Actions } from "./Actions";
 import { CareerSummary } from "./Career";
 import { MostAlike } from "./Alike";
@@ -51,7 +53,10 @@ export default async function Player(props: PageProps<{ id: string }>) {
   const { sport, args } = await readPage(props);
   const { basics, extra, career } = await load(sport, args.id);
   const matchup = matchupOf(args.id, extra.role);
-  const matchups = await api<SliceAnswer>("slice", matchup);
+  const [matchups, card] = await Promise.all([
+    api<SliceAnswer>("slice", matchup),
+    v1<Glance>(`players/${args.id}/glance`).catch(() => null),
+  ]);
   const roles = (Object.keys(basics.roles) as Role[])
     .map((role) => roleName(sport, role))
     .join(" and ");
@@ -76,6 +81,14 @@ export default async function Player(props: PageProps<{ id: string }>) {
         </div>
       </article>
       <CareerSummary sport={sport} career={career} bowler={extra.role === "bowl"} />
+      {card && (
+        <AtAGlance
+          sport={sport}
+          id={args.id}
+          card={card}
+          role={extra.role === "bowl" ? "bowl" : "bat"}
+        />
+      )}
       <SkillProfile sport={sport} profiles={extra.profiles} />
       <MostAlike sport={sport} id={args.id} alike={extra.alike} />
       <h2 className="label">Matchups</h2>

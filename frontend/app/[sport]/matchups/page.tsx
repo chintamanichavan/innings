@@ -4,11 +4,13 @@ import type { Metadata } from "next";
 import { cache } from "react";
 
 import { SliceNotes } from "@/components/SliceNotes";
+import { Chart } from "@/components/infographics/Chart";
+import { Actions } from "@/components/infographics/Parts";
 import { SliceTable } from "@/components/SliceTable";
-import { api } from "@/lib/api";
 import { leaguesOf } from "@/lib/meta";
 import { type PageProps, readPage } from "@/lib/page";
 import { type SliceAnswer, type SliceQuery, roleOf, sliceOf, sliceParams } from "@/lib/slices";
+import { type SliceV1, apiHref, csvHref, v1 } from "@/lib/v1";
 
 import { Filters } from "./Filters";
 
@@ -23,7 +25,8 @@ function withDefaults(query: SliceQuery): SliceQuery {
 const loadQuery = cache(async (text: string) => {
   const q = JSON.parse(text) as Record<string, string>;
   const slice = withDefaults(sliceOf(q));
-  return { slice, answer: await api<SliceAnswer>("slice", sliceParams(slice, q.sort)) };
+  const params = sliceParams(slice, q.sort);
+  return { slice, params, answer: await v1<SliceAnswer & SliceV1>("slice", params) };
 });
 const load = (q: Record<string, string>) => loadQuery(JSON.stringify(q));
 
@@ -35,7 +38,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 
 export default async function Matchups(props: PageProps) {
   const { sport, q } = await readPage(props);
-  const [{ slice, answer }, leagues] = await Promise.all([load(q), leaguesOf(sport)]);
+  const [{ slice, params, answer }, leagues] = await Promise.all([load(q), leaguesOf(sport)]);
   const last = Math.max(...leagues.map((league) => league.last));
   const first = Math.min(...leagues.map((league) => league.first));
   const years = Array.from({ length: last - first + 1 }, (_, index) => last - index);
@@ -53,6 +56,18 @@ export default async function Matchups(props: PageProps) {
         leagues={leagues.map((league) => league.league)}
         years={years}
       />
+      <Actions csv={csvHref("slice", params)} api={apiHref("slice", params)} />
+      {answer.chart.kind !== "tiles" && answer.rows.length > 1 && (
+        <div className="infogrid">
+          <Chart
+            wide
+            title={answer.title}
+            hint={answer.chart}
+            columns={answer.columns}
+            rows={answer.rows}
+          />
+        </div>
+      )}
       <SliceTable sport={sport} answer={answer} sort={q.sort ?? ""} />
       <SliceNotes role={roleOf(slice)} />
     </>

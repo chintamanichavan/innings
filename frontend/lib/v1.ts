@@ -17,6 +17,9 @@ export async function v1<T>(path: string, params: Query = {}): Promise<T> {
   throw new ApiError(detail, response.status);
 }
 
+/** The address of a /v1 answer, as a link a reader can open. */
+export const apiHref = (path: string, params: Query = {}) => `/v1/${path}${queryString(params)}`;
+
 /** The address of a /v1 answer as CSV, for a download link. */
 export const csvHref = (path: string, params: Query = {}) =>
   `/v1/${path}${queryString({ ...params, format: "csv" })}`;

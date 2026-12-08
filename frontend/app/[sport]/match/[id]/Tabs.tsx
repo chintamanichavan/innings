@@ -32,6 +32,7 @@ export function Tabs({ sport, id, on }: { sport: Sport; id: string; on: Tab }) {
           {name}
         </Link>
       ))}
+      <Link href={`${link(sport, "match", id)}/story`}>Story</Link>
     </nav>
   );
 }

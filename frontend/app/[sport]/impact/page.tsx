@@ -6,12 +6,14 @@ import type { Metadata } from "next";
 import { Marked } from "@/components/Marked";
 import { SliceNotes } from "@/components/SliceNotes";
 import { SliceTable } from "@/components/SliceTable";
+import { Chart } from "@/components/infographics/Chart";
 import { api } from "@/lib/api";
 import { signed } from "@/lib/format";
 import { leaguesOf } from "@/lib/meta";
 import { type PageProps, readPage } from "@/lib/page";
 import type { SliceAnswer, SliceQuery } from "@/lib/slices";
 import { yearsOf } from "@/lib/types";
+import { type SliceV1, v1 } from "@/lib/v1";
 
 import { Filters } from "./Filters";
 
@@ -46,7 +48,7 @@ export default async function Impact(props: PageProps) {
   const base: SliceQuery = { role, league, phase: q.phase || undefined, ...years };
   const rank = role === "bat" ? "rae" : "waa";
   const [board, innings] = await Promise.all([
-    api<SliceAnswer>("slice", { ...base, by: "player", sort: q.sort || rank }),
+    v1<SliceAnswer & SliceV1>("slice", { ...base, by: "player", sort: q.sort || rank }),
     api<SliceAnswer>("slice", { ...base, by: "innings", sort: "wpa" }),
   ]);
   innings.rows = innings.rows.slice(0, TOP_INNINGS);
@@ -72,6 +74,17 @@ export default async function Impact(props: PageProps) {
         phase={q.phase ?? ""}
       />
       <h2 className="label">{board.title}</h2>
+      {board.rows.length > 1 && (
+        <div className="infogrid">
+          <Chart
+            wide
+            title="The top of the board"
+            hint={board.chart}
+            columns={board.columns}
+            rows={board.rows}
+          />
+        </div>
+      )}
       <SliceTable sport={sport} answer={board} sort={q.sort || rank} />
       <h2 className="label">The {what} that swung matches most</h2>
       <p className="note">Ranked by win chance added in that one match.</p>
