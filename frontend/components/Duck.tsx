@@ -1,11 +1,12 @@
-// The badge beside a nought on a scorecard: Ducky (components/Ducky.tsx), standing still.
+// The badge beside a nought on a scorecard: the Ducky Data mark, a duckling hatched from the
+// egg-shaped nought that gave the duck its name.
 
-import { Ducky } from "./Ducky";
+import { Hatch } from "./Hatch";
 
-export function Duck() {
+export function Duck({ id }: { id: string }) {
   return (
     <span className="duck" title="Out for a duck">
-      <Ducky label="Out for a duck" />
+      <Hatch id={`duck-${id}`} label="Out for a duck" />
     </span>
   );
 }

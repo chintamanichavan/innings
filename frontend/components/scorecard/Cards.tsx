@@ -40,7 +40,7 @@ function BattingCard({ innings }: { innings: InningsCard }) {
                 <small>{line.how}</small>
               </td>
               <td>
-                {line.out && line.runs === 0 && <Duck />}
+                {line.out && line.runs === 0 && <Duck id={`${innings.number}-${line.player_id}`} />}
                 <b>{line.runs}</b>
               </td>
               <td>{line.balls}</td>

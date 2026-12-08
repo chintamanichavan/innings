@@ -1,3 +1,4 @@
+import { Intro } from "@/components/frame/Intro";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
@@ -25,13 +26,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {["ball", "bat", "helmet"].map((part) => (
-          <link key={part} rel="preload" href={`/intro/${part}.webp`} as="image" type="image/webp" />
-        ))}
+        <link
+          rel="preload"
+          href="/fonts/BarlowCondensed-Bold.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin=""
+        />
         <link rel="preload" href="/fonts/geist.woff" as="font" type="font/woff" crossOrigin="" />
         <script dangerouslySetInnerHTML={{ __html: APPLY_THEME }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Intro />
+        {children}
+      </body>
     </html>
   );
 }

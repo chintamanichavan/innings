@@ -11,7 +11,7 @@ import { type Sport, link } from "@/lib/sport";
 import { store } from "@/lib/store";
 import type { Found } from "@/lib/types";
 
-import { Ducky } from "@/components/Ducky";
+import { Hatch } from "@/components/Hatch";
 
 import { SECTIONS, sectionOf } from "./sections";
 
@@ -51,7 +51,9 @@ export function Mast({ sport }: { sport: Sport }) {
     <header className="mast">
       <div className="mast-top">
         <Link className="wordmark" href={link(sport)} aria-label="Ducky Data, front page">
-          <Ducky />
+          <span className="mark">
+            <Hatch id="mast" />
+          </span>
           Ducky Data
         </Link>
         <SearchBox

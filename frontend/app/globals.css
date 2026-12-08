@@ -449,7 +449,6 @@ main > .headlines { background: var(--card); border-radius: var(--radius); box-s
 /* ---- the opening moment: a ball bowled in becomes the full stop of "Innings." ---- */
 /* The ball is a real 3D model, rendered by Blender (animation/ball.py) as 24 frames of one turn in a single row. Stepping along the row makes it spin; the moves below make it fly. */
 /* The flight is two plain moves at once: steady along the ground, and a bounce that also brings the ball from close to the eye (large) to its place in the name (small). */
-/* Ducky walks from the start of the name to where its full stop would be: two waddles, ending standing */
 /* 24 frames in a row 24 times the ball's width: the last step lands just past the final frame. */
 
 /* ---- the stream ---- */
@@ -649,7 +648,32 @@ button.link:hover, a.link:hover { color: var(--accent); }
 .chart path.bar.up { transform-origin: center bottom; animation-name: rise-bar; }
 @media (prefers-reduced-motion: reduce) { .chart path.bar { animation: none; } }
 /* the duck: out for nought (components/Duck.tsx; frames from animation/duck.py) */
-.duck { display: inline-block; width: 30px; height: 28px; margin: -8px 4px -8px 0; vertical-align: middle; }
-/* Ducky (components/Ducky.tsx), standing still */
-.ducky { display: block; width: 100%; height: 100%; overflow: visible; }
-.wordmark .ducky { order: -1; width: 40px; height: 36px; margin: -6px 6px -4px -4px; }
+.duck { display: inline-block; width: 22px; height: 30px; margin: -9px 6px -9px 0; vertical-align: middle; }
+.wordmark .mark { order: -1; width: 28px; height: 39px; margin: -9px 8px -6px -2px; }
+/* the Ducky Data mark (components/Hatch.tsx): the final frame is the default, so a still copy is the logo */
+.hatch { display: block; width: 100%; height: 100%; overflow: visible; }
+.hatch g, .hatch polyline, .hatch ellipse { transform-box: fill-box; }
+.hatch .h-top { transform-origin: 50% 100%; transform: translate(5px, -22px) rotate(-9deg); }
+.hatch .h-head { transform-origin: 50% 100%; }
+.hatch .h-crack, .hatch .h-whole { opacity: 0; }
+/* played once: the nought settles, wobbles, cracks along a rising line, and the duckling hatches */
+.hatch.play .h-eggs { transform-origin: 50% 100%; animation: h-settle .25s cubic-bezier(.2, .8, .2, 1) both, h-wobble .4s ease-in-out .25s both; }
+.hatch.play .h-whole { animation: h-whole .8s step-end both; }
+.hatch.play .h-crack { stroke-dasharray: 1; animation: h-crack .9s linear .1s both; }
+.hatch.play .h-top { animation: h-lift .4s cubic-bezier(.3, 1.5, .5, 1) .8s both; }
+.hatch.play .h-head { animation: h-pop .35s cubic-bezier(.3, 1.6, .5, 1) .88s both; }
+@keyframes h-settle { from { opacity: 0; transform: translateY(-10px) scale(.85); } }
+@keyframes h-wobble { 25% { transform: rotate(-7deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-4deg); } }
+@keyframes h-whole { from { opacity: 1; } }
+@keyframes h-crack { 0%, 55% { opacity: 1; stroke-dashoffset: 1; } 78% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes h-lift { from { transform: translate(0, 0) rotate(0); } }
+@keyframes h-pop { from { transform: translateY(14px) scale(0); } }
+@media (prefers-reduced-motion: reduce) { .hatch.play * { animation: none !important; } }
+/* the opening moment (components/frame/Intro.tsx): the mark hatches, the name slides in, the curtain lifts */
+.intro { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 24px); background: var(--paper); pointer-events: none; overflow: hidden; animation: intro-lift .5s cubic-bezier(.7, 0, .2, 1) 1.9s both; }
+.intro-mark { width: clamp(72px, 12.2vw, 140px); height: clamp(100px, 17vw, 195px); }
+.intro-name { margin: 0; font: 700 clamp(48px, 10vw, 118px)/1 var(--display); text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.intro-name > span { display: inline-block; animation: intro-letter .4s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes intro-letter { from { opacity: 0; transform: translateX(-.25em); } }
+@keyframes intro-lift { to { transform: translateY(-100%); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
