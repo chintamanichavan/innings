@@ -1,4 +1,4 @@
-// Innings against the betting market: the same Big Bash matches, the same moments, scored by
+// Ducky Data against the betting market: the same Big Bash matches, the same moments, scored by
 // one rule. The numbers come shaped from src/innings/web/routes/market.py.
 
 import { Marked } from "@/components/Marked";

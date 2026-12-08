@@ -23,7 +23,7 @@ from .story import story
 from .versus import versus
 
 api = FastAPI(
-    title="Innings API", version="1",
+    title="Ducky Data API", version="1",
     description="Cricket statistics from every ball Cricsheet records. JSON by default; "
                 "add `format=csv` to any endpoint with a table. Data: Cricsheet, ODC-By.",
     docs_url="/docs", redoc_url=None,

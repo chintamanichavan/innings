@@ -67,7 +67,7 @@ function shareText(sport: Sport, game: Game, total: number): string {
   const squares = "⬛".repeat(game.guesses.length) + (game.won ? "🟩" : "");
   const score = game.won ? `${game.guesses.length + 1}/${total}` : `X/${total}`;
   return [
-    `Innings · Who am I? ${game.day} · ${SPORTS[sport]}`,
+    `Ducky Data · Who am I? ${game.day} · ${SPORTS[sport]}`,
     `${score} ${squares}`,
     location.origin + link(sport, "puzzles", "who"),
   ].join("\n");

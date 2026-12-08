@@ -6,7 +6,7 @@ import { type CalibrationBin, CalibrationChart, CalibrationLegend } from "@/comp
 
 const SERIES = [
   { model: "market", color: "var(--series-2)", name: "Betfair market" },
-  { model: "innings", color: "var(--series-1)", name: "Innings" },
+  { model: "innings", color: "var(--series-1)", name: "Ducky Data" },
 ];
 
 export function MarketCalibration({ bins }: { bins: CalibrationBin[] }) {

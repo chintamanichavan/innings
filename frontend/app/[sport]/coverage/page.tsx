@@ -1,4 +1,4 @@
-// Data coverage: what every number on Innings rests on, and what it does not reach.
+// Data coverage: what every number on Ducky Data rests on, and what it does not reach.
 // Drawn from /v1/coverage.
 
 import type { Metadata } from "next";
@@ -25,7 +25,7 @@ export default async function DataCoverage(props: PageProps) {
       <h1 className="page">What the data holds</h1>
       <p className="standfirst">
         {num(t.matches)} matches and {millions} million balls, from {day(t.first)} to {day(t.latest)}.
-        Every number on Innings rests on these records. Here is what they cover, and what they miss.
+        Every number on Ducky Data rests on these records. Here is what they cover, and what they miss.
       </p>
       <Actions csv={csvHref("coverage")} api={apiHref("coverage")} />
       <Tiles

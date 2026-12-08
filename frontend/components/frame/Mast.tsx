@@ -16,7 +16,7 @@ import { SECTIONS, sectionOf } from "./sections";
 function toggleTheme() {
   const root = document.documentElement;
   const chosen = root.dataset.theme;
-  const dark = chosen ? chosen === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = chosen !== "light"; // dark is the default look; light only when chosen
   const next = dark ? "light" : "dark";
   root.dataset.theme = next;
   store.set("theme", next);
@@ -48,8 +48,8 @@ export function Mast({ sport }: { sport: Sport }) {
   return (
     <header className="mast">
       <div className="mast-top">
-        <Link className="wordmark" href={link(sport)} aria-label="Innings, front page">
-          Innings
+        <Link className="wordmark" href={link(sport)} aria-label="Ducky Data, front page">
+          Ducky Data
         </Link>
         <SearchBox
           placeholder="Search players and teams"

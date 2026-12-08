@@ -38,6 +38,11 @@ export function Scorebox({ match, big = false, linked = false }: ScoreboxProps) 
     const { runs, overs } = scoreOf(line, score);
     return (
       <>
+        <span
+          className={`band ${lost}`}
+          style={{ "--team": identity(team).color } as CSSProperties}
+          aria-hidden="true"
+        />
         <Crest team={team} size={big ? "lg" : ""} />
         <span className={`name ${lost}`}>
           {linked ? <TeamLink sport={match.sport} league={match.league} team={team} /> : team}

@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Innings",
-    short_name: "Innings",
+    name: "Ducky Data",
+    short_name: "Ducky Data",
     description: "Cricket, told through win chance.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f8f7f6",
-    theme_color: "#f8f7f6",
+    background_color: "#0b1016",
+    theme_color: "#0b1016",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

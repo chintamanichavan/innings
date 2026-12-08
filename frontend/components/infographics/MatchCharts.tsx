@@ -52,7 +52,8 @@ export function Worm({ story }: { story: Story }) {
             return (
               <g key={one.number} opacity={later ? 0.6 : 1}>
                 <polyline
-                  className="line"
+                  className="line draw"
+                  pathLength={1}
                   points={points.join(" ")}
                   stroke={colorOf(story, one.team)}
                 />
@@ -142,7 +143,11 @@ function ManhattanOne({
               >
                 <rect x={x - 1} y={top} width={column + 2} height={bottom - top} fill="transparent" />
                 {o.runs > 0 && (
-                  <path d={columnPath(x, y, column, bottom, r)} fill={colorOf(story, one.team)} />
+                  <path
+                    className="bar up"
+                    d={columnPath(x, y, column, bottom, r)}
+                    fill={colorOf(story, one.team)}
+                  />
                 )}
                 {o.wickets > 0 && (
                   <circle
@@ -222,7 +227,7 @@ export function Swing({ story }: { story: Story }) {
             fill="var(--series-1)"
             opacity={0.1}
           />
-          <polyline className="line" points={path} stroke="var(--series-1)" />
+          <polyline className="line draw" pathLength={1} points={path} stroke="var(--series-1)" />
           {turning.map((ball, index) => {
             const after = rows.find((row) => row.seq === ball.seq);
             if (!after) return null;

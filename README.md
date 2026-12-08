@@ -1,7 +1,8 @@
-# Innings
+# Ducky Data
 
-Cricket, told through win chance. Every ball changes a side's chance of winning; Innings
-measures that change and writes the match up from it.
+Cricket, told through win chance. Every ball changes a side's chance of winning; Ducky Data
+measures that change and writes the match up from it. (The code and its package are still
+called `innings`.)
 
 ## What it does
 

@@ -6,9 +6,9 @@ import { Intro } from "@/components/frame/Intro";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Innings", template: "%s · Innings" },
+  title: { default: "Ducky Data", template: "%s · Ducky Data" },
   description: "Cricket, told through win chance. Stories, forecasts, records and daily puzzles.",
-  openGraph: { siteName: "Innings", type: "article" },
+  openGraph: { siteName: "Ducky Data", type: "article" },
   icons: { icon: "/icon.svg", apple: "/icon-180.png" },
 };
 
@@ -16,10 +16,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f7f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  themeColor: "#0b1016", // the dark page: dark is the default look
 };
 
 // Runs before the page paints, so a reader who chose dark never sees a flash of light.

@@ -29,7 +29,7 @@ export default async function Frame({ children, params }: FrameProps) {
       </main>
       <footer className="colophon">
         <p>
-          <b>Innings</b> tells cricket through win chance.{" "}
+          <b>Ducky Data</b> tells cricket through win chance.{" "}
           <Link href={link("ck", "methods")}>How it works</Link>
         </p>
         <p>

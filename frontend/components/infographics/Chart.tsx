@@ -4,7 +4,7 @@
 
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useLayoutEffect, useState } from "react";
 
 import { NARROW, Svg, useWidth } from "@/components/charts/base";
 import { num } from "@/lib/format";
@@ -93,6 +93,8 @@ function Bars({ hint, columns, rows }: { hint: Hint; columns: Column[]; rows: Ro
                   {label.length > 26 ? `${label.slice(0, 25)}…` : label}
                 </text>
                 <path
+                  className={found < 0 ? "bar l" : "bar"}
+                  style={{ animationDelay: `${index * 40}ms` }}
                   d={found < 0 ? leftBarPath(zero, at, length, BAR) : barPath(zero, at, length, BAR)}
                   fill={fill}
                 />
@@ -152,7 +154,8 @@ function Line({ hint, columns, rows }: { hint: Hint; columns: Column[]; rows: Ro
             </text>
           ))}
           <polyline
-            className="line"
+            className="line draw"
+            pathLength={1}
             points={points.map((p) => `${px(p.year)},${py(p.at)}`).join(" ")}
             stroke="var(--series-1)"
           />
@@ -217,6 +220,7 @@ function Mirror({ hint, rows, sides }: { hint: Hint; rows: Row[]; sides: [string
               <g key={label} {...tip(`${label}: ${num(found)}`)}>
                 <rect x={0} y={22 + index * ROW} width={width} height={ROW} fill="transparent" />
                 <path
+                  className={left ? "bar l" : "bar"}
                   d={
                     left
                       ? leftBarPath(middle - 1, at, length, BAR)
@@ -242,7 +246,31 @@ function Mirror({ hint, rows, sides }: { hint: Hint; rows: Row[]; sides: [string
   );
 }
 
-/** One line of numbers as big figures. */
+const RISE_MS = 700;
+
+const rising = (found: number | null, done: number) => (found == null ? null : found * done);
+
+/** How far a count-up has got, 0 to 1. Starts at 1, so the server and a reader who asks for
+ * less motion see the final figures; in the browser it restarts from 0 before the first paint. */
+function useRise(): number {
+  const [done, setDone] = useState(1);
+  useLayoutEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const part = Math.min(1, (now - start) / RISE_MS);
+      setDone(1 - (1 - part) ** 3); // fast, then easing into the final figure
+      if (part < 1) frame = requestAnimationFrame(step);
+    };
+    setDone(0);
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return done;
+}
+
+/** One line of numbers as big figures, counting up as they appear. */
 export function Tiles({
   keys,
   columns,
@@ -254,11 +282,12 @@ export function Tiles({
   row: Row;
   labels?: Record<string, string>;
 }) {
+  const done = useRise();
   return (
     <div className="tiles figures">
       {keys.map((key) => (
         <div key={key} className="tile">
-          <b>{written(columns, key, value(row, key))}</b>
+          <b>{written(columns, key, rising(value(row, key), done))}</b>
           <span>{labels[key] ?? columns.find((one) => one.key === key)?.label ?? key}</span>
         </div>
       ))}

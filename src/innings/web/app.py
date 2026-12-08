@@ -30,7 +30,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Innings", lifespan=lifespan)
+app = FastAPI(title="Ducky Data", lifespan=lifespan)
 for module in (stats, teams, feed, games, forecasts, market, lab, news, stream, season, slices, tagging,
                greatest):
     app.include_router(module.router)

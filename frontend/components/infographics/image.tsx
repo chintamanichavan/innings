@@ -1,6 +1,7 @@
 // The pieces of an infographic saved as a picture. Drawn on the server by next/og, which
-// knows flexbox and inline SVG but not CSS variables or grid, so the site's light colours are
-// written out here. 1200 x 1350: the 4:5 shape social feeds show whole.
+// knows flexbox and inline SVG but not CSS variables or grid, so the site's colours are written
+// out here: the dark look, as the site shows by default. 1200 x 1350: the 4:5 shape social feeds
+// show whole.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,30 +11,39 @@ import type { ReactNode } from "react";
 export const SIZE = { width: 1200, height: 1350 };
 
 export const C = {
-  paper: "#f8f7f6",
-  card: "#ffffff",
-  tint: "#f1efed",
-  rule: "#e8e6e3",
-  ink: "#171717",
-  ink2: "#4a4a4a",
-  ink3: "#6f6f6f",
-  accent: "#f5293f",
-  one: "#2a78d6", // series 1
-  two: "#eb6834", // series 2
+  paper: "#0b1016",
+  card: "#131b24",
+  tint: "#1c2632",
+  rule: "#26323f",
+  ink: "#f2f5f8",
+  ink2: "#c2cbd5",
+  ink3: "#8a96a5",
+  accent: "#ffb627",
+  one: "#2ea6ec", // series 1: the side batting first
+  two: "#f2643a", // series 2
 };
 
 const FONT_DIR = path.join(process.cwd(), "public", "fonts");
 
 export async function fonts() {
-  const [regular, semibold] = await Promise.all([
+  const [regular, semibold, display] = await Promise.all([
     readFile(path.join(FONT_DIR, "Geist-Regular.ttf")),
     readFile(path.join(FONT_DIR, "Geist-SemiBold.ttf")),
+    readFile(path.join(FONT_DIR, "BarlowCondensed-Bold.ttf")),
   ]);
   return [
     { name: "Geist", data: regular, weight: 400 as const, style: "normal" as const },
     { name: "Geist", data: semibold, weight: 600 as const, style: "normal" as const },
+    { name: "Barlow Condensed", data: display, weight: 700 as const, style: "normal" as const },
   ];
 }
+
+const TITLE_ROOM = 1072; // the frame's width inside its padding
+const TITLE_MAX = 80;
+// Barlow Condensed Bold averages about 0.45 em a letter. next/og misjudges the height of a
+// title that wraps, so a long title is set smaller to fit on one line instead.
+const titleSize = (title: string) =>
+  Math.min(TITLE_MAX, Math.floor(TITLE_ROOM / (0.45 * title.length)));
 
 /** The whole picture: a kicker and a title, the body, and where the numbers come from. */
 export function Frame({
@@ -63,11 +73,14 @@ export function Frame({
       <div
         style={{
           display: "flex",
-          fontSize: 22,
-          fontWeight: 600,
-          letterSpacing: 2,
+          fontFamily: "Barlow Condensed",
+          fontSize: 28,
+          fontWeight: 700,
+          letterSpacing: 3,
           color: C.accent,
           textTransform: "uppercase",
+          borderLeft: `6px solid ${C.accent}`,
+          paddingLeft: 14,
         }}
       >
         {kicker}
@@ -75,11 +88,12 @@ export function Frame({
       <div
         style={{
           display: "flex",
-          fontSize: 64,
-          fontWeight: 600,
-          letterSpacing: -1.5,
-          marginTop: 10,
-          lineHeight: 1.05,
+          fontFamily: "Barlow Condensed",
+          fontSize: titleSize(title),
+          fontWeight: 700,
+          letterSpacing: 0,
+          marginTop: 12,
+          lineHeight: 1.12,
         }}
       >
         {title}
@@ -102,7 +116,17 @@ export function Frame({
           paddingTop: 18,
         }}
       >
-        <span style={{ display: "flex", fontWeight: 600, color: C.ink }}>Innings.</span>
+        <span
+          style={{
+            display: "flex",
+            fontFamily: "Barlow Condensed",
+            fontWeight: 700,
+            fontSize: 26,
+            color: C.ink,
+          }}
+        >
+          DUCKY DATA<span style={{ color: C.accent }}>.</span>
+        </span>
         <span style={{ display: "flex" }}>Ball-by-ball data: Cricsheet (ODC-By)</span>
       </div>
     </div>
@@ -127,7 +151,7 @@ export function Card({
         flexGrow: side ? 1 : 0,
         flexBasis: side ? 0 : "auto",
         background: C.card,
-        borderRadius: 20,
+        borderRadius: 12,
         padding: "24px 28px",
         gap: 14,
       }}
@@ -151,11 +175,13 @@ export function Figures({ items }: { items: [label: string, value: string][] }) 
             flexGrow: 1,
             flexBasis: 0,
             background: C.card,
-            borderRadius: 20,
+            borderRadius: 12,
             padding: "22px 24px",
           }}
         >
-          <div style={{ display: "flex", fontSize: 50, fontWeight: 600, letterSpacing: -1 }}>
+          <div
+            style={{ display: "flex", fontFamily: "Barlow Condensed", fontSize: 66, fontWeight: 700 }}
+          >
             {value}
           </div>
           <div style={{ display: "flex", fontSize: 20, color: C.ink3, marginTop: 4 }}>{label}</div>

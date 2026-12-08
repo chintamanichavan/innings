@@ -61,7 +61,7 @@ def get_csv(client, path, **params):
 def test_index_and_docs(client):
     assert "/v1/slice?role=&batter=&bowler=&fmt=&phase=&by=..." in get(client, "/v1/")["endpoints"]
     assert client.get("/v1/docs").status_code == 200
-    assert client.get("/v1/openapi.json").json()["info"]["title"] == "Innings API"
+    assert client.get("/v1/openapi.json").json()["info"]["title"] == "Ducky Data API"
 
 
 @built

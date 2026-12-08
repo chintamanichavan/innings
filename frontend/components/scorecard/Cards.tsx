@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { Duck } from "@/components/Duck";
 import { num } from "@/lib/format";
 import { link } from "@/lib/sport";
 
@@ -39,6 +40,7 @@ function BattingCard({ innings }: { innings: InningsCard }) {
                 <small>{line.how}</small>
               </td>
               <td>
+                {line.out && line.runs === 0 && <Duck />}
                 <b>{line.runs}</b>
               </td>
               <td>{line.balls}</td>

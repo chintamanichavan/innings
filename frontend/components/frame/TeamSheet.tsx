@@ -77,7 +77,7 @@ export function TeamSheet() {
     <dialog id="sheet" ref={sheet} onClose={close}>
       <form method="dialog" className="sheet">
         <header>
-          <p className="kicker quiet">Welcome to Innings</p>
+          <p className="kicker quiet">Welcome to Ducky Data</p>
           <h2>Make it yours</h2>
           <p className="sub">Tell us your teams. You can change them any time under Following.</p>
         </header>
