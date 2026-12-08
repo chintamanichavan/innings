@@ -30,7 +30,7 @@ RANKED = {"player", "batter", "bowler", "venue", "opponent", "innings"}
 
 LABELS = {"sr": "Strike rate", "avg": "Average", "econ": "Economy", "runs": "Runs", "wkts": "Wickets",
           "rae": "Runs above expected", "waa": "Wickets above expected", "wpa": "Wins added",
-          "balls": "Balls"}
+          "balls": "Balls", "share": "Share"}
 
 
 def measure(role: str, fmt: str = "") -> str:
@@ -54,7 +54,7 @@ def for_slice(answer: dict, sort: str = "") -> dict:
     tiles = ("balls", "runs", "avg", "sr", "rae", "wpa") if role == "bat" else \
         ("balls", "wkts", "avg", "econ", "waa", "wpa")
     if not by:
-        return hint("tiles", keys=list(tiles))
+        return hint("tiles", keys=list(tiles), labels={key: LABELS[key] for key in tiles})
     y = sort if sort and sort != "balls" else measure(role, s.get("fmt", ""))
     if by == "year":
         return hint("line", y, x="key", size="balls", faint_below=FAINT_BELOW)

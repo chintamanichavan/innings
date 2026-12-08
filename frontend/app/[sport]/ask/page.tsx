@@ -5,11 +5,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SliceNotes } from "@/components/SliceNotes";
+import { Chart } from "@/components/infographics/Chart";
+import { Actions } from "@/components/infographics/Parts";
 import { SliceTable } from "@/components/SliceTable";
 import { api } from "@/lib/api";
 import { type PageProps, readPage } from "@/lib/page";
 import type { SliceAnswer } from "@/lib/slices";
 import { type Sport, link } from "@/lib/sport";
+import { type SliceV1, csvHref, v1 } from "@/lib/v1";
 
 interface Reply {
   question: string;
@@ -59,6 +62,8 @@ export default async function Ask(props: PageProps) {
   const question = q.q ?? "";
   const reply = await api<Reply>("ask", { q: question, sort: q.sort });
   const answer = reply.answer;
+  // The same question through /v1, which also says which chart draws the answer.
+  const drawn = answer && !q.sort ? await v1<SliceV1>("ask", { q: question }).catch(() => null) : null;
   return (
     <>
       <p className="kicker">Ask</p>
@@ -79,6 +84,24 @@ export default async function Ask(props: PageProps) {
       {question && <HowRead reply={reply} />}
       {answer ? (
         <>
+          {drawn && (
+            <>
+              <Actions
+                csv={csvHref("ask", { q: question })}
+                api={`/v1/ask?q=${encodeURIComponent(question)}`}
+              />
+              <div className="infogrid">
+                <Chart
+                  wide
+                  title={drawn.title}
+                  hint={drawn.chart}
+                  columns={drawn.columns}
+                  rows={drawn.rows}
+                  total={drawn.total}
+                />
+              </div>
+            </>
+          )}
           <SliceTable sport={sport} answer={answer} sort={reply.sort} />
           <p className="note">
             <Link href={link(sport, "matchups", "", { ...answer.slice })}>

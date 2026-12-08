@@ -11,6 +11,7 @@ export const SECTIONS: [page: string, name: string][] = [
   ["ask", "Ask"],
   ["players", "Players"],
   ["matchups", "Matchups"],
+  ["versus", "Head-to-head"],
   ["impact", "Impact"],
   ["greatest", "The greatest"],
   ["teams", "Teams"],

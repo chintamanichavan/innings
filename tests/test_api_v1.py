@@ -127,3 +127,17 @@ def test_matches_and_slices_as_csv(client):
     assert get(client, "/v1/ask", q="Kohli vs leg spin since 2020")["chart"]["kind"] == "line"
     assert client.get("/v1/ask", params={"q": "florp"}).status_code == 400
     assert client.get("/v1/slice", params={"format": "xml"}).status_code == 422
+
+
+@built
+def test_glance_form_is_from_its_own_format(client):
+    from innings.web.db import q
+    card = get(client, f"/v1/players/{SMITH}/glance", fmt="Test")
+    dates = {str(row["date"]) for row in card["form"]["rows"]}
+    tests = {str(row["date"]) for row in q(
+        "select date from ck_matches where format = 'Test' and match_id in "
+        "(select match_id from ck_lineups where player_id = ?)", [SMITH])}
+    assert dates and dates <= tests
+    labels = card["roles"]["bat"]["chart"]["labels"]
+    assert labels["sr"] == "Strike rate" and labels["rae"] == "Runs above expected"
+    assert card["roles"]["bat"]["out"]["rows"][0]["label"][0].isupper()

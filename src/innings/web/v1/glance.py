@@ -42,7 +42,7 @@ def glance(player_id: str, fmt: str = "") -> dict:
         formats=[dict(fmt=f, bat_balls=b["bat"], bowl_balls=b["bowl"]) for f, b in balls.items()],
         competitions=dict(batting=whole["batting"], bowling=whole["bowling"]),
         roles={role: _role(player_id, role, fmt) for role in roles},
-        form=dict(chart=charts.hint("strip", x="date"), rows=_form(whole["recent"])),
+        form=dict(chart=charts.hint("strip", x="date"), rows=_form(player_id, fmt)),
     )
 
 
@@ -78,7 +78,7 @@ def _part(title: str, answer: dict) -> dict:
 def _dismissals(player_id: str, role: str, fmt: str) -> dict:
     """How a batter got out, or how a bowler's wickets came, as shares of the whole."""
     who = "e.dismissed_id = ?" if role == "bat" else "e.bowler_id = ? and e.bowler_wicket"
-    rows = q(f"""select e.dismissal as label, count(*) as n
+    rows = q(f"""select upper(e.dismissal[1]) || e.dismissal[2:] as label, count(*) as n
                  from ck_ev e join ck_matches m using (match_id)
                  where {who} and m.format = ? group by 1 order by n desc""", [player_id, fmt])
     total = sum(row["n"] for row in rows)
@@ -88,9 +88,13 @@ def _dismissals(player_id: str, role: str, fmt: str) -> dict:
     return dict(title=title, chart=charts.hint("share", "share"), rows=rows)
 
 
-def _form(recent: list[dict]) -> list[dict]:
-    """The latest matches, newest first: what they made and took, and against whom."""
+def _form(player_id: str, fmt: str, count: int = 10) -> list[dict]:
+    """The latest matches in this format, newest first: what they made and took, and against whom."""
+    recent = career._recent(player_id, count=200)
+    formats = {row["match_id"]: row["format"] for row in q(
+        "select match_id, format from ck_matches where match_id in (select unnest(?))",
+        [[row["match_id"] for row in recent]])}
     return [dict(date=row["date"], league=row["league"], opponent=row["opponent"],
                  runs=row["runs"] if row["batted"] else None, balls=row["faced"], out=row["out"],
                  wickets=row["wickets"] if row["bowled"] else None, conceded=row["conceded"])
-            for row in recent]
+            for row in recent if formats.get(row["match_id"]) == fmt][:count]
