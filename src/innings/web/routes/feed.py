@@ -18,6 +18,8 @@ HOT_FLOOR = {"ck": dict(bat=40, bowl=40)}
 CLASSIC_POOL = 60        # the classic of the day is one of this many great games
 RECENT_DAYS = 10         # the game of the week comes from the last few days of data
 MAX_FOLLOWED = 12
+IN_SEASON_DAYS = 21      # a league is in season if it played in the last three weeks of data
+BOARD = 6                # players on each hot and cold list
 
 
 def _daily_pick(sport: str, today: date) -> int:
@@ -30,12 +32,26 @@ def _form(sport: str, league: str, role: str, order: str) -> list[dict]:
     return q(f"""select h.player_id, p.name, h.{role}_v as value, h.{role}_n as n, h.games
                  from hot h join players p using (sport, player_id)
                  where h.sport = ? and h.league = ? and h.{role}_n >= ?
-                 order by value {order} limit 6""", [sport, league, HOT_FLOOR[sport][role]])
+                 order by value {order} limit {BOARD}""", [sport, league, HOT_FLOOR[sport][role]])
 
 
 def _form_leagues(sport: str) -> list[str]:
-    rows = q("""select league, max(last_date) as latest from hot where sport = ?
-                group by league order by latest desc""", [sport])
+    """Leagues with a form guide, the one in season first: most matches in the last few weeks
+    of data, then most recently played. A league needs a full board of hot and cold players."""
+    floor = HOT_FLOOR[sport]
+    rows = q(f"""
+        with recent as (
+            select league, count(*) as games from matches
+            where sport = ? and date > (select max(date) from matches where sport = ?)
+                                       - interval {IN_SEASON_DAYS} day
+            group by league)
+        select h.league, coalesce(any_value(r.games), 0) as games, max(h.last_date) as latest
+        from hot h left join recent r using (league)
+        where h.sport = ?
+        group by h.league
+        having count(*) filter (where h.bat_n >= ?) >= {BOARD}
+           and count(*) filter (where h.bowl_n >= ?) >= {BOARD}
+        order by games desc, latest desc, h.league""", [sport, sport, sport, floor["bat"], floor["bowl"]])
     return [row["league"] for row in rows]
 
 
@@ -55,7 +71,7 @@ def home(sport: str, league: str = ""):
         [sport, today.month, today.day, today.year], "s.thrill desc", 4)
 
     leagues = _form_leagues(sport)
-    form_league = league if league in leagues else ("IPL" if "IPL" in leagues else leagues[0])
+    form_league = league if league in leagues else leagues[0]   # the league in season
     record = forecasts.tally(forecasts.calls(sport))
     return dict(
         latest=latest,

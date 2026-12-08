@@ -88,6 +88,19 @@ def test_fan_feed_and_records():
     assert low["winner_low"] < 0.05
 
 
+def test_form_guide_opens_on_the_league_in_season():
+    """The default is the league with the most matches in the last three weeks of data, never a
+    league out of season just because it is the biggest."""
+    from innings.web.db import q
+    busiest = q("""select league, count(*) as n from matches where sport = 'ck'
+                   and date > (select max(date) from matches where sport = 'ck') - interval 21 day
+                   group by league order by n desc limit 1""")[0]["league"]
+    h = get("/api/home", sport="ck")
+    assert h["hot_league"] == h["hot_leagues"][0] == busiest
+    assert len(h["hot_bat"]) == len(h["cold_bat"]) == len(h["hot_bowl"]) == 6
+    assert get("/api/home", sport="ck", league="IPL")["hot_league"] == "IPL"
+
+
 def test_player_extra():
     pid = get("/api/search", sport="ck", q="kohli")[0]["player_id"]
     x = get(f"/api/player-extra/ck/{pid}")
