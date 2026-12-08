@@ -166,11 +166,10 @@ def test_the_server_answers_only_under_api():
     assert client.get("/cricket").status_code == 404
 
 
-def test_onboarding_and_my_teams():
-    teams = get("/api/onboarding")
-    assert {t["pool"] for t in teams} >= {"IPL", "T20I"} and {t["sport"] for t in teams} == {"ck"}
-    mine = get("/api/my", teams="ck|India;ck|Australia")
-    assert [m["team"] for m in mine] == ["India", "Australia"] and mine[0]["match"]["headline"]
+def test_following_is_gone():
+    """Ducky Data is a place to find any data, not a reader's own teams."""
+    assert client.get("/api/onboarding").status_code == 404
+    assert client.get("/api/my", params={"teams": "ck|India"}).status_code == 404
 
 
 def test_forecast_points_rule():

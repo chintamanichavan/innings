@@ -91,28 +91,3 @@ export function ShareButton({ title }: { title: string }) {
     </button>
   );
 }
-
-/**
- * A Follow button. `isFollowing` reads the device; `toggle` flips it and returns the new
- * state. Before the page has loaded on the device it shows "Follow".
- */
-export function FollowButton({
-  isFollowing,
-  toggle,
-}: {
-  isFollowing: () => boolean;
-  toggle: () => boolean;
-}) {
-  const onDevice = useOnDevice();
-  const [, redraw] = useState(0);
-  const following = onDevice && isFollowing();
-  const press = () => {
-    toggle();
-    redraw((count) => count + 1);
-  };
-  return (
-    <button className={`btn sm follow ${following ? "on" : "alt"}`} onClick={press}>
-      {following ? "Following" : "Follow"}
-    </button>
-  );
-}

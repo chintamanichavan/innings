@@ -13,7 +13,6 @@ const SECTIONS: [page: string, title: string, blurb: string][] = [
   ["lab", "The lab", "A neural network learns cricket. Watch it, ask it, test it."],
   ["stream", "The stream", "A season played 100,000 times, through Kafka into a data lake."],
   ["puzzles", "Puzzles", "Who am I, higher or lower, you against the model."],
-  ["following", "Following", "Your teams and players."],
   ["players", "Players", "Leaderboards for every league and year."],
   ["teams", "Teams", "Power rankings and a matchup forecast."],
   ["matches", "Matches", "Every game, with its story."],

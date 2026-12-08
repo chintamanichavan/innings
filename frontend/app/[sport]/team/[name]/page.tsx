@@ -45,7 +45,7 @@ export default async function Team(props: PageProps<{ name: string }>) {
           <Crest team={page.team} size="xl" />
           <h1>{page.team}</h1>
         </div>
-        <Actions sport={sport} team={args.name} pool={pool} title={page.team} />
+        <Actions title={page.team} />
         <div className="prose spaced">
           {page.lede.map((text) => (
             <p key={text}>

@@ -74,6 +74,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mast-top { max-width: var(--page); margin: 0 auto; padding: 10px 20px 6px; display: flex; align-items: center; gap: 16px; }
 .wordmark { font: 700 28px/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
 .wordmark::after { content: "."; color: var(--accent); }
+.wordmark { display: inline-flex; align-items: center; }
+.wordmark .ducky { order: -1; width: 38px; height: 38px; margin: -8px 6px -6px -4px; background: url(/intro/duck.webp) 0 0 / 1600% 100% no-repeat; }
+.wordmark:hover .ducky { animation: duck-step .6s steps(16) infinite; }
+@media (prefers-reduced-motion: reduce) { .wordmark:hover .ducky { animation: none; } }
 .search { margin-left: auto; position: relative; }
 .search input { width: 240px; border-radius: 999px; background: var(--tint); border-color: transparent; padding-left: 16px; }
 input, select {
@@ -273,10 +277,6 @@ svg text.strong { fill: var(--ink); font-weight: 600; paint-order: stroke; strok
 
 dialog { border: 0; padding: 0; background: var(--paper); color: var(--ink); border-radius: 20px; width: min(720px, 94vw); max-height: 88vh; box-shadow: 0 30px 80px rgb(0 0 0 / .4); }
 dialog::backdrop { background: rgb(0 0 0 / .45); backdrop-filter: blur(4px); }
-.sheet { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: 88vh; }
-.sheet header { padding: 26px 28px 14px; }
-.sheet .body { padding: 0 28px 10px; overflow-y: auto; outline: 0; }
-.sheet footer { padding: 14px 28px 20px; display: flex; gap: 10px; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); }
 .teampick { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 20px; }
 .teampick button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px 6px 6px; border-radius: 999px; border: 0; background: var(--card); box-shadow: var(--shadow); font-weight: 600; font-size: 13.5px; }
 .teampick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -341,8 +341,6 @@ dialog::backdrop { background: rgb(0 0 0 / .45); backdrop-filter: blur(4px); }
 .game .search.inline, main > .search.inline { margin: 18px 0; max-width: none; }
 .rowlink.two { grid-template-columns: minmax(0, 1fr) auto; }
 .section-name { font: 600 20px var(--serif); }
-.sheet header .sub { margin: 8px 0 0; }
-.sheet .kicker { margin-top: 14px; }
 .panel.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
 .panel.pair .rows { box-shadow: none; padding: 0; }
 td.group { border-bottom: 0; padding-top: 14px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
@@ -453,21 +451,17 @@ main > .headlines { background: var(--card); border-radius: var(--radius); box-s
 
 /* ---- the opening moment: a ball bowled in becomes the full stop of "Innings." ---- */
 /* The ball is a real 3D model, rendered by Blender (animation/ball.py) as 24 frames of one turn in a single row. Stepping along the row makes it spin; the moves below make it fly. */
-.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--paper); pointer-events: none; overflow: hidden; animation: intro-lift .5s cubic-bezier(.7, 0, .2, 1) 1.5s both; }
+.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--paper); pointer-events: none; overflow: hidden; animation: intro-lift .5s cubic-bezier(.7, 0, .2, 1) 1.9s both; }
 .intro-name { margin: 0; font: 700 clamp(60px, 12vw, 132px)/1 var(--display); letter-spacing: 0; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .intro-name > span { display: inline-block; animation: intro-letter .45s cubic-bezier(.2, .7, .2, 1) both; }
 /* The flight is two plain moves at once: steady along the ground, and a bounce that also brings the ball from close to the eye (large) to its place in the name (small). */
-.intro-name > .intro-run { position: relative; margin-left: .05em; animation: intro-run 1s linear both; }
-.intro-ball { display: block; width: .2em; height: .2em; transform-origin: 50% 100%; animation: intro-bounce 1s both; }
-.intro-spin { display: block; width: 100%; height: 100%; background: url(/intro/ball.webp) 0 0 / 2400% 100% no-repeat; animation: intro-spin .5s steps(24) 2; }
-.intro-run::after { content: ""; position: absolute; left: 0; bottom: -.035em; width: .2em; height: .05em; border-radius: 50%; background: rgb(0 0 0 / .55); filter: blur(.02em); animation: intro-shadow 1s both; }
 .intro-name > span { position: relative; }
 @keyframes intro-letter { from { opacity: 0; transform: translateY(.28em); } }
-@keyframes intro-run { from { transform: translateX(-58vw); } }
-@keyframes intro-bounce { 0% { transform: translateY(-1.9em) scale(11); animation-timing-function: cubic-bezier(.5, 0, 1, .7); } 58% { transform: translateY(0) scale(3.5, 2.5); animation-timing-function: cubic-bezier(0, .5, .5, 1); } 80% { transform: translateY(-.4em) scale(1.7); animation-timing-function: cubic-bezier(.5, 0, 1, .6); } 100% { transform: translateY(0) scale(1); } }
+/* Ducky walks from the start of the name to where its full stop would be: two waddles, ending standing */
+.intro-name > .intro-walk { display: inline-block; width: .95em; height: .95em; margin-left: .04em; vertical-align: -.1em; animation: intro-walk 1.3s linear both; }
+.intro-duck { display: block; width: 100%; height: 100%; background: url(/intro/duck.webp) 0 0 / 1600% 100% no-repeat; animation: duck-step .65s steps(16) 2; }
+@keyframes intro-walk { from { transform: translateX(-6.4em); } }
 /* 24 frames in a row 24 times the ball's width: the last step lands just past the final frame. */
-@keyframes intro-spin { to { background-position-x: 104.3478%; } }
-@keyframes intro-shadow { 0% { opacity: 0; transform: scale(6); } 58% { opacity: .5; transform: scale(3.2); } 80% { opacity: .2; transform: scale(2); } 100% { opacity: .4; transform: scale(1); } }
 @keyframes intro-lift { to { transform: translateY(-100%); visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 

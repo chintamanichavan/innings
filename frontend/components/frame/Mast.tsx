@@ -49,6 +49,7 @@ export function Mast({ sport }: { sport: Sport }) {
     <header className="mast">
       <div className="mast-top">
         <Link className="wordmark" href={link(sport)} aria-label="Ducky Data, front page">
+          <i className="ducky" aria-hidden="true" />
           Ducky Data
         </Link>
         <SearchBox

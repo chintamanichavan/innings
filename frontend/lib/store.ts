@@ -5,13 +5,9 @@
 
 import { useSyncExternalStore } from "react";
 
-import type { Sport } from "./sport";
-import { toast } from "./toast";
-
 const PREFIX = "innings.";
 const CHANGED = "innings:stored";
 const MAX_PLAYERS = 40;
-export const MAX_TEAMS = 12;
 
 export const store = {
   get<T>(key: string, fallback: T): T {
@@ -73,57 +69,6 @@ export function useOnDevice(): boolean {
     () => true,
     () => false,
   );
-}
-
-// ---- following ----
-
-export interface FollowedPlayer {
-  sport: Sport;
-  id: string;
-  name: string;
-}
-
-export interface FollowedTeam {
-  sport: Sport;
-  team: string;
-  pool: string;
-}
-
-export function followedPlayers(): FollowedPlayer[] {
-  return store.get<FollowedPlayer[]>("follows", []);
-}
-
-/** Follow or unfollow a player. Returns true if now following. */
-export function togglePlayer(player: FollowedPlayer): boolean {
-  const list = followedPlayers();
-  const at = list.findIndex((p) => p.sport === player.sport && p.id === player.id);
-  const nowFollowing = at < 0;
-  if (nowFollowing) list.unshift(player);
-  else list.splice(at, 1);
-  store.set("follows", list.slice(0, MAX_PLAYERS));
-  toast(nowFollowing ? `Following ${player.name}` : `Stopped following ${player.name}`);
-  return nowFollowing;
-}
-
-export function followedTeams(): FollowedTeam[] {
-  return store.get<FollowedTeam[]>("teams", []);
-}
-
-/** Follow or unfollow a team. Returns true if now following. */
-export function toggleTeam(team: FollowedTeam): boolean {
-  const list = followedTeams();
-  const at = list.findIndex((t) => t.sport === team.sport && t.team === team.team);
-  const nowFollowing = at < 0;
-  if (nowFollowing) list.push(team);
-  else list.splice(at, 1);
-  store.set("teams", list.slice(0, MAX_TEAMS));
-  toast(nowFollowing ? `Following ${team.team}` : `Stopped following ${team.team}`);
-  return nowFollowing;
-}
-
-/** The followed teams as the server's `teams` parameter: 'ck|India;ck|Australia'. */
-export function teamsParam(teams: FollowedTeam[]): string {
-  return teams.map((t) => `${t.sport}|${t.team}`).join(";");
 }
 
 /** Today's date as the reader's own calendar has it: 2026-10-08. */

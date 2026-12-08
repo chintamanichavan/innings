@@ -16,7 +16,7 @@ import { type PageProps, readPage } from "@/lib/page";
 import { SPORTS, type Sport, link } from "@/lib/sport";
 import type { MatchSummary } from "@/lib/types";
 
-import { FollowedPlayerLinks, PuzzlePanel, YourTeams } from "./DeviceParts";
+import { PuzzlePanel } from "./DeviceParts";
 import { FormGuide } from "./FormGuide";
 import type { Home, Lead } from "./types";
 
@@ -199,7 +199,6 @@ export default async function Front(props: PageProps) {
   return (
     <>
       <DateLine sport={sport} />
-      <YourTeams sport={sport} />
       <div className="front">
         <div>
           <article>
@@ -218,7 +217,6 @@ export default async function Front(props: PageProps) {
       </div>
       <FormGuide sport={sport} home={home} />
       <Archive sport={sport} home={home} />
-      <FollowedPlayerLinks sport={sport} />
       <h2 className="label">Latest results</h2>
       <MatchTable sport={sport} matches={home.recent} />
       <p className="note">History runs to {day(home.latest)} and refreshes twice a day.</p>

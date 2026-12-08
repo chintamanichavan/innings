@@ -1,31 +1,11 @@
-// The front page's panels that depend on this device: followed teams and players, puzzle streak.
+// The front page's panel that depends on this device: the puzzle streak.
 
 "use client";
 
 import Link from "next/link";
 
-import { StoryCard } from "@/components/matches";
 import { type Sport, link } from "@/lib/sport";
-import { type FollowedPlayer, today, useStored } from "@/lib/store";
-
-import { useLatest } from "./useLatest";
-
-/** The newest match of each followed team, with the "Top story" label that follows them. */
-export function YourTeams({ sport }: { sport: Sport }) {
-  const latest = useLatest(sport);
-  if (!latest?.length) return null;
-  return (
-    <>
-      <h2 className="label">Your teams</h2>
-      <div className="cols3">
-        {latest.map((item) => (
-          <StoryCard key={item.team} match={item.match} label={item.team} />
-        ))}
-      </div>
-      <h2 className="label">Top story</h2>
-    </>
-  );
-}
+import { today, useStored } from "@/lib/store";
 
 interface Streak {
   n: number;
@@ -71,22 +51,5 @@ export function PuzzlePanel({ sport }: { sport: Sport }) {
         </Link>
       </p>
     </div>
-  );
-}
-
-export function FollowedPlayerLinks({ sport }: { sport: Sport }) {
-  const players = useStored<FollowedPlayer[]>("follows", []).filter((player) => player.sport === sport);
-  if (!players.length) return null;
-  return (
-    <>
-      <h2 className="label">Players you follow</h2>
-      <div className="pills">
-        {players.map((player) => (
-          <Link key={player.id} href={link(sport, "player", player.id)}>
-            {player.name}
-          </Link>
-        ))}
-      </div>
-    </>
   );
 }

@@ -6,7 +6,6 @@ import { Tips, Toast } from "@/components/Floating";
 import { Mast } from "@/components/frame/Mast";
 import { ServiceWorker } from "@/components/frame/ServiceWorker";
 import { TabBar } from "@/components/frame/TabBar";
-import { TeamSheet } from "@/components/frame/TeamSheet";
 import { link, sportOfSlug } from "@/lib/sport";
 
 interface FrameProps {
@@ -42,7 +41,6 @@ export default async function Frame({ children, params }: FrameProps) {
         </p>
       </footer>
       <TabBar sport={sport} />
-      <TeamSheet />
       <Toast />
       <Tips />
       <ServiceWorker />

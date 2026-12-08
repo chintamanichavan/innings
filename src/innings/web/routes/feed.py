@@ -1,4 +1,4 @@
-"""The front page, the records, and a reader's own teams."""
+"""The front page and the records."""
 from __future__ import annotations
 
 import hashlib
@@ -6,7 +6,6 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from ...config import FULL_MEMBERS
 from .. import forecasts, matches
 from ..db import q
 from ..specs import known_sport
@@ -17,7 +16,6 @@ router = APIRouter(prefix="/api", dependencies=[Depends(known_sport)])
 HOT_FLOOR = {"ck": dict(bat=40, bowl=40)}
 CLASSIC_POOL = 60        # the classic of the day is one of this many great games
 RECENT_DAYS = 10         # the game of the week comes from the last few days of data
-MAX_FOLLOWED = 12
 IN_SEASON_DAYS = 21      # a league is in season if it played in the last three weeks of data
 BOARD = 6                # players on each hot and cold list
 
@@ -107,29 +105,3 @@ def records(sport: str, kind: str = "thrillers", league: str = ""):
                      join players p using (sport, player_id)
                      where pm.sport = ?{in_league} order by pm.{role}_w desc limit 50""", [sport, *params])
     raise HTTPException(404, "unknown record list")
-
-
-@router.get("/onboarding")
-def onboarding():
-    """Teams to offer on a first visit: the franchise leagues and the full member nations."""
-    rows = q("""
-        select sport, pool, team, elo from team_state
-        where pool in ('IPL', 'BBL', 'PSL', 'CPL', 'SA20', 'T20I', 'T20I (W)')
-          and year(last_date) >= (select max(year(last_date)) from team_state) - 1
-        order by case pool when 'IPL' then 0 when 'T20I' then 1 when 'T20I (W)' then 2 else 3 end,
-                 pool, team""")
-    is_nation = lambda row: row["pool"].startswith("T20I")  # noqa: E731
-    return [row for row in rows if not is_nation(row) or row["team"].removesuffix(" (W)") in FULL_MEMBERS]
-
-
-@router.get("/my")
-def my_teams(teams: str = ""):
-    """The latest game for each followed team. `teams` looks like 'ck|India;ck|Australia'."""
-    followed = [item.split("|", 1) for item in teams.split(";") if "|" in item]
-    out = []
-    for sport, team in followed[:MAX_FOLLOWED]:
-        latest = matches.cards("m.sport = ? and (m.team1 = ? or m.team2 = ?)", [sport, team, team],
-                               "m.date desc", 1)
-        if latest:
-            out.append(dict(team=team, match=latest[0]))
-    return out
