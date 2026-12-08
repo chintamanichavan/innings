@@ -72,7 +72,7 @@ def test_coverage_counts_every_match(client):
     assert held == q("select count(*) as n from ck_matches")[0]["n"]
     assert {row["fmt"] for row in data["starts"]} == {"T20", "ODI", "Test"}
     rows = get_csv(client, "/v1/coverage")
-    assert rows[0] == ["Format", "Gender", "Year", "Matches held", "Balls"] and len(rows) > 20
+    assert rows[0][:4] == ["Competition", "Format", "Year", "Matches held"] and len(rows) > 20
 
 
 @built
@@ -141,3 +141,16 @@ def test_glance_form_is_from_its_own_format(client):
     labels = card["roles"]["bat"]["chart"]["labels"]
     assert labels["sr"] == "Strike rate" and labels["rae"] == "Runs above expected"
     assert card["roles"]["bat"]["out"]["rows"][0]["label"][0].isupper()
+
+
+@built
+def test_coverage_marks_low_seasons_per_competition(client):
+    data = get(client, "/v1/coverage")
+    tests = next(row for row in data["competitions"] if row["league"] == "Test")
+    assert {2002, 2003, 2004} <= set(tests["low"])
+    assert next(row for row in data["competitions"] if row["league"] == "IPL")["low"] == []
+    assert sum(row["matches"] for row in data["formats"]) == data["totals"]["matches"]
+    assert [chart["title"] for chart in data["charts"]] == ["Test", "ODI", "T20I", "ODI (W)", "T20I (W)"]
+    assert 0.5 < data["styles"]["type"] <= 1 and data["limits"]
+    rows = get_csv(client, "/v1/coverage")
+    assert rows[0] == ["Competition", "Format", "Year", "Matches held", "Balls", "Low season"]

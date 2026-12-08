@@ -33,6 +33,7 @@ export interface Hint {
   y_label?: string;
   size?: string; // the column saying how much a part rests on
   faint_below?: number; // parts resting on less are drawn faintly
+  faint_note?: string; // what a faint part means, when it is not too few balls
   limit?: number;
   keys?: string[]; // tiles: which numbers, in order
   labels?: Record<string, string>; // tiles: their plain names
@@ -45,6 +46,7 @@ export interface Column {
   key: string;
   label: string;
   digits: number;
+  unit?: string; // written after the number, such as "%"
 }
 
 export type Row = Record<string, string | number | boolean | null>;
@@ -164,5 +166,31 @@ export interface SliceV1 {
 export function written(columns: Column[], key: string, found: number | null): string {
   if (key === "share") return pct(found);
   const column = columns.find((one) => one.key === key);
-  return num(found, column?.digits ?? 0);
+  const text = num(found, column?.digits ?? 0);
+  return found != null && column?.unit ? text + column.unit : text;
+}
+
+export interface Coverage {
+  totals: { matches: number; balls: number; competitions: number; first: string; latest: string };
+  formats: {
+    fmt: string;
+    gender: string;
+    first: string;
+    latest: string;
+    matches: number;
+    balls: number;
+  }[];
+  competitions: {
+    league: string;
+    fmt: string;
+    first: number;
+    latest: number;
+    seasons: number;
+    matches: number;
+    low: number[];
+  }[];
+  charts: Part[];
+  styles: { type: number; hand: number; family: number; estimate_accuracy: number | null };
+  limits: string[];
+  low_rule: string;
 }

@@ -19,6 +19,7 @@ export const SECTIONS: [page: string, name: string][] = [
   ["records", "Records"],
   ["following", "Following"],
   ["methods", "How it works"],
+  ["coverage", "Data coverage"],
 ];
 
 export const TABS: [page: string, name: string][] = [

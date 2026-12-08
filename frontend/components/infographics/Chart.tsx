@@ -20,6 +20,8 @@ const value = (row: Row, key: string) => {
   return typeof found === "number" ? found : null;
 };
 
+const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** A bar from a baseline at `x0`, square there and rounded at its data end. */
 function barPath(x0: number, y: number, length: number, height: number) {
   if (length <= 0) return "";
@@ -43,6 +45,7 @@ const isFaint = (hint: Hint, row: Row) =>
 
 function sizeNote(hint: Hint, row: Row) {
   if (!hint.size) return "";
+  if (hint.faint_note) return isFaint(hint, row) ? capitalised(hint.faint_note) : "";
   const size = value(row, hint.size) ?? 0;
   const few = isFaint(hint, row) ? " — too few to lean on" : "";
   return `${num(size)} balls${few}`;
@@ -341,7 +344,10 @@ export function Chart({ title, hint, columns, rows, total, sides, note, wide }: 
       {asTable ? <Table columns={tableColumns} rows={rows} x={hint.x} /> : drawn}
       {(note || (anyFaint && !asTable)) && (
         <p className="note">
-          {anyFaint && `Faded: under ${hint.faint_below} balls, too few to lean on. `}
+          {anyFaint &&
+            (hint.faint_note
+              ? `Faded: ${hint.faint_note}. `
+              : `Faded: under ${hint.faint_below} balls, too few to lean on. `)}
           {note}
         </p>
       )}

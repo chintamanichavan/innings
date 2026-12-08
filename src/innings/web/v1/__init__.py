@@ -16,6 +16,7 @@ from ..ask import read as read_question
 from ..db import q
 from ..routes.slices import _slice_of
 from . import charts
+from .coverage import coverage as held_coverage
 from .envelope import answer
 from .glance import glance
 from .story import story
@@ -38,8 +39,8 @@ MATCH_COLUMNS = [dict(key=key, label=label) for key, label in (
     ("team1", "Batted first"), ("team2", "Batted second"), ("line1", "Score 1"), ("line2", "Score 2"),
     ("result", "Result"))]
 COVERAGE_COLUMNS = [dict(key=key, label=label) for key, label in (
-    ("fmt", "Format"), ("gender", "Gender"), ("year", "Year"), ("matches", "Matches held"),
-    ("balls", "Balls"))]
+    ("league", "Competition"), ("fmt", "Format"), ("year", "Year"), ("matches", "Matches held"),
+    ("balls", "Balls"), ("low", "Low season"))]
 
 
 @api.get("/", summary="What this API offers")
@@ -62,16 +63,11 @@ def index():
 
 @api.get("/coverage", summary="What the data holds")
 def coverage(format: str = Format):
-    rows = q("""select m.format as fmt, m.gender, m.year, count(distinct m.match_id) as matches,
-                       count(e.match_id) as balls
-                from ck_matches m left join ck_events e using (match_id)
-                group by all order by fmt, gender, year""")
-    table = dict(columns=COVERAGE_COLUMNS, rows=rows)
-    starts = q("""select format as fmt, gender, min(date) as first, count(*) as matches
-                  from ck_matches group by all order by fmt, gender""")
-    note = ("Nothing before each first match is held, and the first few years hold only some of the "
-            "matches played. Compare a year's count with the matches actually played before leaning on it.")
-    return answer(dict(table=table, starts=starts, note=note), format, table, "coverage")
+    held = held_coverage()
+    table = dict(columns=COVERAGE_COLUMNS, rows=held["years"])
+    starts = [dict(fmt=row["fmt"], gender=row["gender"], first=row["first"], matches=row["matches"])
+              for row in held["formats"]]
+    return answer(dict(held, table=table, starts=starts, note=held["low_rule"]), format, table, "coverage")
 
 
 @api.get("/players", summary="Find players by name")

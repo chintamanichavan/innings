@@ -30,7 +30,7 @@ RANKED = {"player", "batter", "bowler", "venue", "opponent", "innings"}
 
 LABELS = {"sr": "Strike rate", "avg": "Average", "econ": "Economy", "runs": "Runs", "wkts": "Wickets",
           "rae": "Runs above expected", "waa": "Wickets above expected", "wpa": "Wins added",
-          "balls": "Balls", "share": "Share"}
+          "balls": "Balls", "share": "Share", "matches": "Matches held"}
 
 
 def measure(role: str, fmt: str = "") -> str:

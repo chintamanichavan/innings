@@ -672,3 +672,4 @@ button.link:hover, a.link:hover { color: var(--accent); }
 .pickers { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 @media (max-width: 600px) { .pickers { grid-template-columns: 1fr; } .pickers > .sub { justify-self: center; } }
 @media (max-width: 860px) { .filters .search.inline { order: 0; } }
+.limits { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; color: var(--ink-2); }
