@@ -75,9 +75,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .wordmark { font: 700 28px/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
 .wordmark::after { content: "."; color: var(--accent); }
 .wordmark { display: inline-flex; align-items: center; }
-.wordmark .ducky { order: -1; width: 38px; height: 38px; margin: -8px 6px -6px -4px; background: url(/intro/duck.webp) 0 0 / 1600% 100% no-repeat; }
-.wordmark:hover .ducky { animation: duck-step .6s steps(16) infinite; }
-@media (prefers-reduced-motion: reduce) { .wordmark:hover .ducky { animation: none; } }
 .search { margin-left: auto; position: relative; }
 .search input { width: 240px; border-radius: 999px; background: var(--tint); border-color: transparent; padding-left: 16px; }
 input, select {
@@ -459,7 +456,6 @@ main > .headlines { background: var(--card); border-radius: var(--radius); box-s
 @keyframes intro-letter { from { opacity: 0; transform: translateY(.28em); } }
 /* Ducky walks from the start of the name to where its full stop would be: two waddles, ending standing */
 .intro-name > .intro-walk { display: inline-block; width: .95em; height: .95em; margin-left: .04em; vertical-align: -.1em; animation: intro-walk 1.3s linear both; }
-.intro-duck { display: block; width: 100%; height: 100%; background: url(/intro/duck.webp) 0 0 / 1600% 100% no-repeat; animation: duck-step .65s steps(16) 2; }
 @keyframes intro-walk { from { transform: translateX(-6.4em); } }
 /* 24 frames in a row 24 times the ball's width: the last step lands just past the final frame. */
 @keyframes intro-lift { to { transform: translateY(-100%); visibility: hidden; } }
@@ -663,9 +659,20 @@ button.link:hover, a.link:hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .chart path.bar { animation: none; } }
 /* the duck: out for nought (components/Duck.tsx; frames from animation/duck.py) */
 .duck { position: relative; display: inline-block; width: 44px; height: 44px; margin: -14px 2px -14px 0; vertical-align: middle; }
-.duck i { display: block; width: 100%; height: 100%; background: url(/intro/duck.webp) 0 0 / 1600% 100% no-repeat; }
 .duck.go { animation: duck-off 2.6s ease-in .5s forwards; }
-.duck.go i { animation: duck-step .6s steps(16) infinite; }
-@keyframes duck-step { to { background-position-x: 106.6667%; } }
 @keyframes duck-off { 70% { opacity: 1; } to { transform: translateX(240px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .duck.go, .duck.go i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .duck.go { animation: none; } }
+/* Ducky (components/Ducky.tsx): the legs swing from the hip, the body bobs and rocks */
+.ducky { display: block; width: 100%; height: 100%; overflow: visible; }
+.ducky .leg { transform-box: fill-box; transform-origin: 50% 0; }
+.ducky .bod { transform-box: view-box; transform-origin: 58px 92px; }
+.ducky.walking .leg.near, .wordmark:hover .ducky .leg.near { animation: ducky-leg .5s ease-in-out infinite alternate; }
+.ducky.walking .leg.far, .wordmark:hover .ducky .leg.far { animation: ducky-leg .5s ease-in-out infinite alternate-reverse; }
+.ducky.walking .bod, .wordmark:hover .ducky .bod { animation: ducky-bob .25s ease-in-out infinite alternate; }
+@keyframes ducky-leg { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+@keyframes ducky-bob { from { transform: translateY(0) rotate(-2.5deg); } to { transform: translateY(-3px) rotate(2.5deg); } }
+.wordmark .ducky { order: -1; width: 40px; height: 36px; margin: -6px 6px -4px -4px; }
+.intro-walk .ducky .leg.near { animation: ducky-leg .325s ease-in-out 4 alternate; }
+.intro-walk .ducky .leg.far { animation: ducky-leg .325s ease-in-out 4 alternate-reverse; }
+.intro-walk .ducky .bod { animation: ducky-bob .1625s ease-in-out 8 alternate; }
+@media (prefers-reduced-motion: reduce) { .ducky .leg, .ducky .bod { animation: none !important; } }

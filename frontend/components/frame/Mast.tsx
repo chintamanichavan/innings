@@ -11,6 +11,8 @@ import { type Sport, link } from "@/lib/sport";
 import { store } from "@/lib/store";
 import type { Found } from "@/lib/types";
 
+import { Ducky } from "@/components/Ducky";
+
 import { SECTIONS, sectionOf } from "./sections";
 
 function toggleTheme() {
@@ -49,7 +51,7 @@ export function Mast({ sport }: { sport: Sport }) {
     <header className="mast">
       <div className="mast-top">
         <Link className="wordmark" href={link(sport)} aria-label="Ducky Data, front page">
-          <i className="ducky" aria-hidden="true" />
+          <Ducky />
           Ducky Data
         </Link>
         <SearchBox

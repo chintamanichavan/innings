@@ -2,11 +2,12 @@
 // as Ducky passes it, and Ducky stops at the end, standing in for the full stop. Then the
 // curtain lifts off the page.
 //
-// Ducky is a 3D model made by Blender (animation/duck.py), rendered as one row of walk-cycle
-// frames; this file and the "intro" rules in globals.css only place and move it. There is no
-// script, so it plays from the very first paint. It lives in the root layout, which is drawn
-// once per page load: moving between pages does not replay it, and a reader who asks for less
-// motion never sees it.
+// Ducky is the vector drawing in components/Ducky.tsx; this file and the "intro" rules in
+// globals.css only place and move it. There is no script, so it plays from the very first
+// paint. It lives in the root layout, which is drawn once per page load: moving between pages
+// does not replay it, and a reader who asks for less motion never sees it.
+
+import { Ducky } from "@/components/Ducky";
 
 const NAME = "Ducky Data";
 const WALK_MS = 1300; // Ducky's walk from the first letter to the end (as .intro-walk in CSS)
@@ -22,7 +23,7 @@ export function Intro() {
           </span>
         ))}
         <span className="intro-walk">
-          <i className="intro-duck" />
+          <Ducky />
         </span>
       </p>
     </div>
