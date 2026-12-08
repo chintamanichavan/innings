@@ -20,6 +20,11 @@ export const SLICE_FIELDS = [
   "opponent",
   "first",
   "last",
+  "inn",
+  "position",
+  "result",
+  "toss",
+  "home",
   "by",
   "min",
 ] as const;
@@ -79,6 +84,32 @@ export const PHASES: [key: string, label: string][] = [
   ["second-new-ball", "Test: second new ball"],
 ];
 
+// The standard filters, each seen from the side of the player whose numbers these are.
+export const RESULTS: [key: string, label: string][] = [
+  ["won", "Won"],
+  ["lost", "Lost"],
+  ["other", "Drawn, tied or no result"],
+];
+export const TOSSES: [key: string, label: string][] = [
+  ["won", "Won the toss"],
+  ["lost", "Lost the toss"],
+];
+export const GROUNDS: [key: string, label: string][] = [
+  ["home", "At home"],
+  ["away", "Away"],
+  ["neutral", "Neutral ground"],
+];
+export const INNINGS_NUMBERS: [key: string, label: string][] = [
+  ["1", "1st innings"],
+  ["2", "2nd innings"],
+  ["3", "3rd innings"],
+  ["4", "4th innings"],
+];
+export const POSITIONS: [key: string, label: string][] = Array.from({ length: 11 }, (_, index) => [
+  String(index + 1),
+  `Batting at ${index + 1}`,
+]);
+
 /** The ways a table can be split, for whoever's numbers it shows. */
 export function splitsFor(role: "bat" | "bowl"): [key: string, label: string][] {
   const opponentKind: [string, string][] =
@@ -100,6 +131,11 @@ export function splitsFor(role: "bat" | "bowl"): [key: string, label: string][] 
     ["opponent", "Opponent"],
     ["league", "League"],
     ["fmt", "Format"],
+    ["home", "Home or away"],
+    ["result", "Result"],
+    ["toss", "Toss"],
+    ["inn", "Innings of the match"],
+    ["position", "Batting position"],
     ["innings", "Each innings"],
   ];
 }

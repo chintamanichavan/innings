@@ -47,7 +47,8 @@ export default async function Matchups(props: PageProps) {
       <p className="kicker">Matchups</p>
       <h1 className="page">{answer.title}</h1>
       <p className="standfirst">
-        Pick a batter, a bowler or both. Split by bowling type, batting hand, phase, ground or year.
+        Pick a batter, a bowler or both. Split by bowling type, batting hand, phase, ground, year, home
+        or away, result, toss, innings of the match or batting position.
       </p>
       <Filters
         slice={slice}
@@ -69,6 +70,13 @@ export default async function Matchups(props: PageProps) {
         </div>
       )}
       <SliceTable sport={sport} answer={answer} sort={q.sort ?? ""} />
+      {(slice.home || slice.by === "home") && (
+        <p className="note">
+          Home is the side that plays most at that ground, in at least 40% of its matches; with no such
+          side the ground counts as neither home nor away. Cricsheet names no country, so
+          Pakistan&rsquo;s Tests in the UAE count as home.
+        </p>
+      )}
       <SliceNotes role={roleOf(slice)} />
     </>
   );

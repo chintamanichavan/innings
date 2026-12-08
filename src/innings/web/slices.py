@@ -19,6 +19,12 @@ FAMILIES = {"pace": "Pace", "spin": "Spin"}
 PHASES = {key: label for fmt in CRICKET_FORMATS.values() for key, label, _ in fmt.phases}
 PHASE_ORDER = list(dict.fromkeys(key for fmt in CRICKET_FORMATS.values() for key, _, _ in fmt.phases))
 CHASE = {"first": "Batting first", "chase": "Chasing"}
+RESULTS = {"won": "Won", "lost": "Lost", "other": "Drawn, tied or no result"}
+TOSSES = {"won": "Won the toss", "lost": "Lost the toss"}
+GROUNDS = {"home": "At home", "away": "Away", "neutral": "Neutral ground"}
+RESULT_WORDS = {"won": "in wins", "lost": "in defeats", "other": "in draws, ties and no results"}
+INNINGS_LABEL = {1: "1st innings", 2: "2nd innings", 3: "3rd innings", 4: "4th innings"}
+LAST_POSITION = 12          # eleven, and a concussion substitute
 MAX_ROWS = 200
 
 
@@ -39,16 +45,26 @@ class Slice:
     opponent: str = ""
     first: int = 0              # first and last year; 0 leaves that end open
     last: int = 0
+    inn: int = 0                # the innings of the match, 1 to 4
+    position: int = 0           # the striker's place in the batting order
+    result: str = ""            # won, lost or other, for the side of the player whose numbers these are
+    toss: str = ""              # won or lost, for that side
+    home: str = ""              # home, away or neutral ground, for that side
     by: str = ""                # how to split the rows; "" gives one line
     min: int = -1               # fewest balls a row needs; -1 means the split's default
 
     def __post_init__(self):
         checks = (("role", ROLES), ("hand", HANDS), ("type", TYPE_LABEL), ("family", FAMILIES),
-                  ("fmt", CRICKET_FORMATS), ("phase", PHASES), ("chase", CHASE), ("by", GROUPS))
+                  ("fmt", CRICKET_FORMATS), ("phase", PHASES), ("chase", CHASE), ("by", GROUPS),
+                  ("result", RESULTS), ("toss", TOSSES), ("home", GROUNDS))
         for name, allowed in checks:
             value = getattr(self, name)
             if value and value not in allowed:
                 raise ValueError(f"{name} cannot be {value!r}")
+        if not 0 <= self.inn <= 4:
+            raise ValueError(f"inn cannot be {self.inn}")
+        if not 0 <= self.position <= LAST_POSITION:
+            raise ValueError(f"position cannot be {self.position}")
 
     def filters(self) -> dict:
         """The fields that narrow the balls, without their defaults."""
@@ -106,6 +122,19 @@ def columns(role: str) -> list[dict]:
     return [dict(key=key, label=label, digits=digits) for key, label, digits, _ in COUNTED[role]]
 
 
+# ---- seen from the player's side ----
+
+def derived(s: Slice) -> dict[str, str]:
+    """Columns that depend on whose numbers these are: did that side win, win the toss, play at home."""
+    mine, theirs = s.sides()
+    return {
+        "result": f"case when winner = {mine} then 'won' when winner = {theirs} then 'lost' else 'other' end",
+        "toss": f"case when toss_winner = {mine} then 'won' when toss_winner = {theirs} then 'lost' end",
+        "home": f"""case when home_team = {mine} then 'home' when home_team = {theirs} then 'away'
+                         when home_team is not null then 'neutral' end""",
+    }
+
+
 # ---- how rows are split ----
 
 # split -> (SQL for the row's key, given the slice; fewest balls a row needs by default)
@@ -115,6 +144,11 @@ GROUPS = {
     "fmt": (lambda s: "fmt", 0),
     "phase": (lambda s: "phase", 0),
     "chase": (lambda s: "chase", 0),
+    "inn": (lambda s: "innings", 0),
+    "position": (lambda s: "position", 0),
+    "result": (lambda s: derived(s)["result"], 0),
+    "toss": (lambda s: derived(s)["toss"], 0),
+    "home": (lambda s: derived(s)["home"], 0),
     "type": (lambda s: "bowl_type", 0),
     "family": (lambda s: "bowl_family", 0),
     "hand": (lambda s: "hand", 0),
@@ -134,6 +168,8 @@ def _where(s: Slice) -> tuple[str, list]:
         "type": "bowl_type = ?", "family": "bowl_family = ?", "fmt": "fmt = ?", "league": "league = ?",
         "phase": "phase = ?", "chase": "chase = ?", "venue": "venue = ?",
         "team": f"{mine} = ?", "opponent": f"{theirs} = ?", "first": "year >= ?", "last": "year <= ?",
+        "inn": "innings = ?", "position": "position = ?",
+        **{name: f"({sql}) = ?" for name, sql in derived(s).items()},
     }
     chosen = s.filters()
     return " and ".join(["true", *(conditions[name] for name in chosen)]), list(chosen.values())
@@ -142,7 +178,10 @@ def _where(s: Slice) -> tuple[str, list]:
 def _order(s: Slice, rows: list[dict]) -> list[dict]:
     if s.by == "year":
         return sorted(rows, key=lambda row: -int(row["key"]))
+    if s.by in ("inn", "position"):
+        return sorted(rows, key=lambda row: int(row["key"]))
     fixed = {"phase": PHASE_ORDER, "type": [key for key, _, _ in BOWLING_TYPES],
+             "result": list(RESULTS), "toss": list(TOSSES), "home": list(GROUNDS),
              "family": list(FAMILIES), "hand": list(HANDS), "chase": list(CHASE)}.get(s.by)
     if fixed:
         return sorted(rows, key=lambda row: fixed.index(row["key"]) if row["key"] in fixed else 99)
@@ -151,9 +190,12 @@ def _order(s: Slice, rows: list[dict]) -> list[dict]:
 
 def _labels(s: Slice, keys: list[str]) -> dict[str, str]:
     """A readable name for each row key."""
-    named = {"phase": PHASES, "type": TYPE_LABEL, "family": FAMILIES, "hand": HANDS, "chase": CHASE}
+    named = {"phase": PHASES, "type": TYPE_LABEL, "family": FAMILIES, "hand": HANDS, "chase": CHASE,
+             "result": RESULTS, "toss": TOSSES, "home": GROUNDS, "inn": INNINGS_LABEL}
     if s.by in named:
         return {key: named[s.by].get(key, "Not known") for key in keys}
+    if s.by == "position":
+        return {key: f"Batting at {key}" for key in keys}
     if s.by in ("batter", "bowler", "player"):
         return _player_names(keys)
     if s.by == "innings":
@@ -249,6 +291,16 @@ def describe(s: Slice) -> str:
         parts.append(PHASES[s.phase].split(" (")[0].lower() + overs)
     if s.chase:
         parts.append(CHASE[s.chase].lower())
+    if s.inn:
+        parts.append(f"in the {INNINGS_LABEL[s.inn]}")
+    if s.position:
+        parts.append(f"batting at {s.position}")
+    if s.home:
+        parts.append(GROUNDS[s.home].lower())
+    if s.result:
+        parts.append(RESULT_WORDS[s.result])
+    if s.toss:
+        parts.append("after " + ("winning" if s.toss == "won" else "losing") + " the toss")
     if s.fmt and not s.league:
         parts.append(s.fmt)
     if s.league:

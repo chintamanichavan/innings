@@ -11,6 +11,14 @@ joined: the match's year, league and ground (the venue without its town), the ph
 the innings, both players' styles, and the bowler's expected wickets for that ball.
 Slices read only this table. `out` is the striker's own dismissal: a non-striker run
 out is nobody's matchup.
+
+For the standard filters each ball also carries its innings number (1 to 4), the striker's
+place in the batting order, the match winner and toss winner, and the ground's home side.
+A ground's home side is the team that plays there most, if it appears in at least 40% of
+the ground's matches and the ground has held three or more, judged within international
+cricket (men's and women's apart) or within each club competition: Cricsheet's records
+name no country to go by. So Pakistan's Tests in the UAE
+count as home, and IPL matches in Dubai, where no IPL side dominates, count as neutral.
 """
 from __future__ import annotations
 
@@ -24,6 +32,46 @@ from .config import CRICKET_FORMATS
 from .ingest.styles import STYLES, plain
 
 KNOWN = Path(__file__).with_name("styles_known.csv")
+
+HOME_SHARE = 0.4        # a ground's home side plays in at least this share of its matches
+HOME_GAMES = 3          # and the ground has held at least this many
+
+# Where a ground's home side is judged: international cricket, men's and women's apart, or
+# each club competition on its own, so the IPL's sides do not decide who is at home in SMAT.
+SCOPE = "case when c.team_type = 'international' then 'international ' || c.gender else m.league end"
+
+# Each ground's home side, in each scope.
+HOME_GROUNDS = f"""
+    with games as (
+        select m.match_id, split_part(m.venue, ',', 1) as ground, {SCOPE} as scope, m.team1, m.team2
+        from matches m join ck_matches c using (match_id) where m.sport = 'ck'
+    ), appear as (
+        select ground, scope, team1 as team from games
+        union all select ground, scope, team2 from games
+    ), played as (
+        select ground, scope, count(*) as games from games group by all
+    ), counts as (
+        select ground, scope, team, count(*) as n from appear group by all
+    )
+    select c.ground, c.scope, arg_max(c.team, c.n) as home_team
+    from counts c join played p using (ground, scope)
+    group by c.ground, c.scope
+    having max(c.n) >= {HOME_SHARE} * any_value(p.games) and any_value(p.games) >= {HOME_GAMES}
+"""
+
+# Each batter's place in the order of an innings: the opener on strike for the first ball is 1,
+# the other opener 2, then each new batter in the order they first appear.
+BATTING_ORDER = """
+    with arrivals as (
+        select match_id, innings, player, min(seq * 2 + slot) as arrived from (
+            select match_id, innings, batter_id as player, seq, 0 as slot from ck_ev
+            union all select match_id, innings, non_striker_id, seq, 1 from ck_ev)
+        group by all
+    )
+    select match_id, innings, player as batter_id,
+           row_number() over (partition by match_id, innings order by arrived) as position
+    from arrivals
+"""
 
 # (key, label, family). Order is the order tables list them.
 BOWLING_TYPES = (
@@ -123,6 +171,7 @@ def _build_balls(con: duckdb.DuckDBPyConnection) -> None:
         create or replace table ck_balls as
         with balls as (
             select e.*, m.year, m.league, split_part(m.venue, ',', 1) as venue, c.gender,
+                   {SCOPE} as scope, c.winner, c.toss_winner,
                    least(e."over", 100) as over_bucket, {phase_key()} as phase
             from ck_ev e
             join matches m on m.sport = 'ck' and m.match_id = e.match_id
@@ -130,6 +179,8 @@ def _build_balls(con: duckdb.DuckDBPyConnection) -> None:
         ), rates as (
             select gender, fmt, over_bucket, wkts_pre, avg(bowler_wicket::int) as xw
             from balls group by all
+        ), homes as ({HOME_GROUNDS}
+        ), positions as ({BATTING_ORDER}
         )
         select b.match_id, b.year, b.league, b.fmt, b.venue,
                case when b.fmt = 'Test' then null when b.innings = 1 then 'first' else 'chase' end
@@ -142,9 +193,13 @@ def _build_balls(con: duckdb.DuckDBPyConnection) -> None:
                not b.wide as faced, not b.wide and not b.noball as legal,
                b.runs_bat, b.runs - b.byes as conceded,
                coalesce(b.dismissed_id = b.batter_id, false) as out, b.bowler_wicket,
-               b.bat_rae, b.bowl_rae, b.wpa, r.xw
+               b.bat_rae, b.bowl_rae, b.wpa, r.xw,
+               b.innings, p.position, b.winner, b.toss_winner, h.home_team
         from balls b
         join rates r using (gender, fmt, over_bucket, wkts_pre)
+        left join homes h on h.ground = b.venue and h.scope = b.scope
+        left join positions p on p.match_id = b.match_id and p.innings = b.innings
+                             and p.batter_id = b.batter_id
         left join ck_styles bat on bat.player_id = b.batter_id
         left join ck_styles bowl on bowl.player_id = b.bowler_id
         left join ck_pace_spin guess on guess.player_id = b.bowler_id

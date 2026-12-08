@@ -18,7 +18,7 @@ from ..balls import TYPE_LABEL
 from ..ingest.styles import STYLES
 from .db import per_database, q
 from .players import main_role
-from .slices import CHASE, FAMILIES, HANDS, PHASES, Slice
+from .slices import CHASE, FAMILIES, GROUNDS, HANDS, INNINGS_LABEL, PHASES, RESULTS, TOSSES, Slice
 
 LONGEST = 6                 # words in the longest phrase looked for
 SURNAME_FLOOR = 300         # balls a player needs before their surname alone finds them
@@ -31,6 +31,7 @@ FILLER = {
     "show", "me", "biggest", "greatest", "has", "have", "had", "took", "taken", "scored", "made",
 }
 VERSUS = {"vs", "v", "versus", "against", "facing"}
+NUMBERS = {"inn", "position"}       # filters whose values are numbers
 SINCE = {"since", "from", "after"}
 UNTIL = {"until", "till", "before", "upto"}
 
@@ -77,6 +78,23 @@ FIXED: dict[str, tuple[str, str]] = {
     "strike rate": ("sort", "sr"), "wickets": ("sort", "wkts"), "impact": ("sort", "wpa"),
     "wpa": ("sort", "wpa"), "runs added": ("sort", "rae"), "rae": ("sort", "rae"),
     "wickets above average": ("sort", "waa"),
+    "at home": ("home", "home"), "home": ("home", "home"), "away": ("home", "away"),
+    "away from home": ("home", "away"), "abroad": ("home", "away"), "overseas": ("home", "away"),
+    "neutral": ("home", "neutral"), "neutral venues": ("home", "neutral"),
+    "in wins": ("result", "won"), "wins": ("result", "won"), "victories": ("result", "won"),
+    "in defeats": ("result", "lost"), "defeats": ("result", "lost"), "losses": ("result", "lost"),
+    "draws": ("result", "other"), "drawn": ("result", "other"),
+    "won the toss": ("toss", "won"), "winning the toss": ("toss", "won"),
+    "lost the toss": ("toss", "lost"), "losing the toss": ("toss", "lost"),
+    **{f"{word} innings": ("inn", str(number)) for number, words in
+       {1: ("1st", "first"), 2: ("2nd", "second"), 3: ("3rd", "third"), 4: ("4th", "fourth")}.items()
+       for word in words},
+    **{f"{lead} {number}": ("position", str(number)) for number in range(1, 12)
+       for lead in ("batting at", "at number", "number", "no")},
+    "by result": ("by", "result"), "by toss": ("by", "toss"), "home and away": ("by", "home"),
+    "by innings number": ("by", "inn"), "each innings": ("by", "inn"),
+    "by position": ("by", "position"), "batting position": ("by", "position"),
+    "by batting position": ("by", "position"),
     "best": ("by", "player"), "top": ("by", "player"), "most": ("by", "player"),
     "leaders": ("by", "player"), "leaderboard": ("by", "player"), "who": ("by", "player"),
 }
@@ -164,9 +182,14 @@ def _articles() -> list[tuple[str, str]]:
 
 def _meaning(kind: str, value: str) -> str:
     named = {"phase": PHASES, "type": TYPE_LABEL, "family": FAMILIES, "hand": HANDS, "chase": CHASE,
-             "role": {"bat": "Batting", "bowl": "Bowling"}}
+             "role": {"bat": "Batting", "bowl": "Bowling"}, "home": GROUNDS, "result": RESULTS,
+             "toss": TOSSES}
     if kind in named:
         return named[kind][value]
+    if kind == "inn":
+        return INNINGS_LABEL[int(value)]
+    if kind == "position":
+        return f"Batting at {value}"
     return {"by": "Split by " + value, "sort": "Ranked by " + value}.get(kind, value)
 
 
@@ -225,7 +248,7 @@ def read(question: str) -> Reading:
         elif kind == "team":
             chosen["opponent" if versus or "team" in chosen else "team"] = value
         else:
-            chosen[kind] = value
+            chosen[kind] = int(value) if kind in NUMBERS else value
         if kind in ("hand", "type", "family"):
             styles.append("hand" if kind == "hand" else "type")
         means = {"player": "Player", "team": "Opponent" if versus else "Team", "venue": "Ground",

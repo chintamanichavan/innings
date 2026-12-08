@@ -131,3 +131,59 @@ def test_ask_answers_and_reports(client):
     reply = get(client, "/api/ask", q="best death bowlers IPL 2025")
     assert reply["answer"]["rows"] and reply["sort"] == "rae"
     assert get(client, "/api/ask", q="")["answer"] is None
+
+
+@built
+@pytest.mark.parametrize("split", ["inn", "result", "toss"])
+def test_standard_splits_add_up_to_the_total(client, split):
+    """Every ball has an innings number, a result and a toss, so these splits lose nothing."""
+    answer = get(client, "/api/slice", role="bat", fmt="Test", first=2020, last=2020, by=split, min=0)
+    assert sum(row["balls"] for row in answer["rows"]) == answer["total"]["balls"]
+
+
+@built
+def test_home_away_and_neutral_never_overlap(client):
+    """The three are disjoint; a ground with no clear home side is in none of them."""
+    answer = get(client, "/api/slice", role="bat", fmt="Test", by="home", min=0)
+    assert [row["key"] for row in answer["rows"]] == ["home", "away", "neutral"]
+    parts = {row["key"]: row["balls"] for row in answer["rows"]}
+    filtered = {key: get(client, "/api/slice", role="bat", fmt="Test", home=key)["total"]["balls"]
+                for key in parts}
+    assert filtered == parts
+    assert sum(parts.values()) <= answer["total"]["balls"]
+
+
+@built
+def test_batting_positions_are_an_order():
+    """No two batters in an innings share a place, and 1 faces the first ball. (A place can be
+    skipped here: a batter run out without facing a ball has a place but no balls of their own.)"""
+    from innings.web.db import q
+    broken = q("""select match_id, innings from (select distinct match_id, innings, batter_id, position
+                                                 from ck_balls)
+                  group by all having count(distinct position) != count(*) or max(position) > 12
+                  limit 5""")
+    assert not broken
+    first = q("""select count(*) as n from ck_ev e join ck_balls b
+                 on b.match_id = e.match_id and b.batter_id = e.batter_id and b.innings = e.innings
+                 where e.seq = (select min(seq) from ck_ev f
+                                where f.match_id = e.match_id and f.innings = e.innings)
+                   and b.position != 1""")
+    assert first[0]["n"] == 0
+
+
+@built
+def test_standard_filters_refuse_nonsense(client):
+    for params in ({"inn": 5}, {"position": 13}, {"result": "maybe"}, {"toss": "heads"}, {"home": "moon"},
+                   {"by": "weather"}):
+        assert client.get("/api/slice", params=params).status_code == 400, params
+
+
+@built
+def test_question_reader_knows_the_standard_filters():
+    from innings.web.ask import read
+    s = read("Smith away Tests").slice
+    assert (s.home, s.fmt) == ("away", "Test")
+    assert read("Root 4th innings").slice.inn == 4
+    assert read("Kohli IPL batting at 3").slice.position == 3
+    assert read("Bumrah in wins").slice.result == "won"
+    assert read("Anderson home and away").slice.by == "home"

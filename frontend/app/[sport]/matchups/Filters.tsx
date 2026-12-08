@@ -5,7 +5,17 @@
 
 import { Options, useSetQuery } from "@/components/controls";
 import { SearchBox } from "@/components/SearchBox";
-import { BOWLING_TYPES, PHASES, type SliceQuery, splitsFor } from "@/lib/slices";
+import {
+  BOWLING_TYPES,
+  GROUNDS,
+  INNINGS_NUMBERS,
+  PHASES,
+  POSITIONS,
+  RESULTS,
+  type SliceQuery,
+  TOSSES,
+  splitsFor,
+} from "@/lib/slices";
 import type { Found } from "@/lib/types";
 
 interface FiltersProps {
@@ -78,6 +88,13 @@ export function Filters({ slice, role, names, leagues, years }: FiltersProps) {
         {select("league", "League", leagues)}
         {select("first", "From", yearItems)}
         {select("last", "To", yearItems)}
+      </div>
+      <div className="filters">
+        {select("home", "Ground", GROUNDS)}
+        {select("result", "Result", RESULTS)}
+        {select("toss", "Toss", TOSSES)}
+        {select("inn", "Innings", INNINGS_NUMBERS)}
+        {select("position", "Batting at", POSITIONS)}
       </div>
     </>
   );
