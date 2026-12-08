@@ -61,3 +61,33 @@ def for_slice(answer: dict, sort: str = "") -> dict:
     if by in ORDERED:
         return hint("bars", y, size="balls", faint_below=FAINT_BELOW)
     return hint("rank", y, size="balls", faint_below=FAINT_BELOW, limit=RANK_LIMIT)
+
+
+NUMERIC = ("TINYINT", "SMALLINT", "INTEGER", "BIGINT", "HUGEINT", "UTINYINT", "USMALLINT", "UINTEGER",
+           "UBIGINT", "FLOAT", "DOUBLE", "DECIMAL")
+TIME_WORDS = {"year", "season", "yr"}
+CHART_ROWS = 60             # more rows than this read better as a table
+BAR_ROWS = 30               # and more bars than this, too
+
+
+def is_number(kind: str) -> bool:
+    return kind.upper().startswith(NUMERIC)
+
+
+def for_rows(columns: list[dict], rows: list[list]) -> dict | None:
+    """A chart for a query's result, if its shape suits one: a label column, then a number.
+    Years in the label make a line; anything else bars, in the query's order. None when it would mislead or
+    when a table says it better (one row, too many rows, no number to draw)."""
+    if len(columns) < 2 or not 2 <= len(rows) <= CHART_ROWS:
+        return None
+    label = columns[0]
+    measure = next((column for column in columns[1:] if is_number(column["type"])), None)
+    if measure is None:
+        return None
+    if label["name"].lower() in TIME_WORDS and is_number(label["type"]):
+        chosen = hint("line", measure["name"], x=label["name"])
+    elif is_number(label["type"]) or len(rows) > BAR_ROWS:
+        return None
+    else:
+        chosen = hint("bars", measure["name"], x=label["name"])     # in the query's own order: it chose it
+    return chosen | dict(y_label=measure["name"])                    # the reader's own column name

@@ -678,3 +678,14 @@ button.link:hover, a.link:hover { color: var(--accent); }
 @keyframes intro-letter { from { opacity: 0; transform: translateX(-.25em); } }
 @keyframes intro-lift { to { transform: translateY(-100%); visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+/* the SQL console */
+.sql-page { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; margin-top: 18px; }
+@media (max-width: 900px) { .sql-page { grid-template-columns: minmax(0, 1fr); } }
+.sql-box { display: block; width: 100%; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--card); color: var(--ink); font: 400 14px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; resize: vertical; tab-size: 2; }
+.sql-box:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sql-error { margin: 14px 0; padding: 12px 14px; border-radius: var(--radius); background: var(--wash); color: var(--ink); font: 400 14px/1.5 ui-monospace, Menlo, monospace; border-left: 4px solid var(--hi); }
+.sql-result td, .sql-result th { font-variant-numeric: tabular-nums; }
+.sql-tables details { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 8px; }
+.sql-tables summary { cursor: pointer; font-size: 14px; }
+.sql-tables ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+.sql-tables code { font: 600 12.5px ui-monospace, Menlo, monospace; color: var(--ink); }

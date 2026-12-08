@@ -9,6 +9,7 @@ export const SECTIONS: [page: string, name: string][] = [
   ["stream", "The stream"],
   ["puzzles", "Puzzles"],
   ["ask", "Ask"],
+  ["sql", "SQL"],
   ["players", "Players"],
   ["matchups", "Matchups"],
   ["versus", "Head-to-head"],

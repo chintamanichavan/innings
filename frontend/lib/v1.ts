@@ -194,3 +194,21 @@ export interface Coverage {
   limits: string[];
   low_rule: string;
 }
+
+export interface SqlAnswer {
+  columns: { name: string; type: string }[];
+  rows: (string | number | boolean | null)[][];
+  truncated: boolean;
+  ms: number;
+  chart: Hint | null;
+}
+
+export interface SqlSchema {
+  tables: {
+    name: string;
+    rows: number;
+    about: string | null;
+    columns: { name: string; type: string; note: string | null }[];
+  }[];
+  examples: { title: string; query: string }[];
+}

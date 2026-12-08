@@ -7,7 +7,7 @@ Innings does. Read-only, no keys: it is served on the tailnet only.
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 
 from ...config import CRICKET_FORMATS
 from .. import career, players, scorecard
@@ -19,6 +19,9 @@ from . import charts
 from .coverage import coverage as held_coverage
 from .envelope import answer
 from .glance import glance
+from .sql import CSV_ROWS, EXAMPLES, SqlError
+from .sql import run as run_sql
+from .sql import tables as sql_tables
 from .story import story
 from .versus import versus
 
@@ -57,6 +60,8 @@ def index():
             "/v1/matches/{id}/story": "A match as an infographic: worm, Manhattan, win-chance swing",
             "/v1/slice?role=&batter=&bowler=&fmt=&phase=&by=...": "Any slice of every ball",
             "/v1/ask?q=": "A question in plain words, answered as a slice",
+            "/v1/sql?q=": "Any read-only SELECT over the database (also POST {\"query\": ...})",
+            "/v1/sql/tables": "Every table and its columns, the main ones described",
         },
         formats=list(CRICKET_FORMATS), docs="/v1/docs"))
 
@@ -145,6 +150,32 @@ def ask(q_: str = Query("", alias="q"), format: str = Format):
     if not reading.understood:
         raise HTTPException(400, dict(message="not understood", unknown=reading.unknown))
     return _sliced(engine.run(reading.slice, reading.sort), reading.sort, format, question=q_)
+
+
+@api.get("/sql/tables", summary="The tables the SQL console can read")
+def sql_schema():
+    return answer(dict(tables=sql_tables(), examples=[dict(title=t, query=q_) for t, q_ in EXAMPLES]))
+
+
+@api.get("/sql", summary="Run one read-only SELECT")
+def sql_get(q_: str = Query("", alias="q"), format: str = Format):
+    return _sql(q_, format)
+
+
+@api.post("/sql", summary="Run one read-only SELECT, sent in the body")
+def sql_post(query: str = Body(..., embed=True), format: str = Format):
+    return _sql(query, format)
+
+
+def _sql(query: str, format: str):
+    try:
+        found = run_sql(query, limit=CSV_ROWS) if format == "csv" else run_sql(query)
+    except SqlError as error:
+        raise HTTPException(400, str(error)) from error
+    names = [column["name"] for column in found["columns"]]
+    table = dict(columns=[dict(key=str(index), label=name) for index, name in enumerate(names)],
+                 rows=[{str(index): value for index, value in enumerate(row)} for row in found["rows"]])
+    return answer(found, format, table, "query", query=query)
 
 
 def _sliced(found: dict, sort: str, format: str, **extra):
